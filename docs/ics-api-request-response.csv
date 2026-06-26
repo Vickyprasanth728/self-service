@@ -1,0 +1,2042 @@
+﻿"S.No","Module","Method","API URL","Auth","Request Body","Query Parameters","Success Response","Error Response"
+"1","Health","GET","/api/v1/isrunning","No","—","—","[HTTP 200]
+{ ""status"": true, ""message"": ""success"", ""data"": { ""service"": ""ics-backend"", ""uptime"": 123.45 } }","—"
+"2","Authentication","POST","/api/v1/auth/login","No","[Body]
+{
+  ""username"": ""superadmin"",
+  ""password"": ""1234""
+}
+
+[Field types]
+username: string (required, 3-150 chars)
+password: string (required, max 255)","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Logged in successfull..."",
+  ""username"": ""superadmin"",
+  ""userId"": 1,
+  ""image"": null,
+  ""accessToken"": ""<JWT>"",
+  ""refreshToken"": ""<JWT>"",
+  ""institutes"": [{ ""id"": 1, ""name"": ""Default Institute"" }]
+}","[Codes: 401, 429]
+{ ""status"": false, ""message"": ""Invalid username or password"" }"
+"3","Authentication","POST","/api/v1/auth/refresh","No","[Body]
+{ ""refreshtoken"": ""<refresh JWT>"" }
+
+[Field types]
+refreshtoken: string (required)","—","[HTTP 200]
+{ ""status"": true, ""message"": ""success"", ""data"": { ""accessToken"": ""<JWT>"", ""refreshToken"": ""<JWT>"" } }","[Codes: 401]
+{ ""status"": false, ""message"": ""Invalid or expired refresh token"" }"
+"4","Authentication","POST","/api/v1/auth/logout","Yes — Bearer","[Body]
+{ ""refreshtoken"": ""<refresh JWT>"" }
+
+[Field types]
+refreshtoken: string (required)","—","[HTTP 200]
+{ ""status"": true, ""message"": ""success"", ""data"": {} }","[Codes: 401]
+{ ""status"": false, ""message"": ""Missing or invalid authorization header"" }"
+"5","Authentication","POST","/api/v1/auth/forgot-password","No","[Body]
+{ ""email"": ""user@example.com"" }
+
+[Field types]
+email: string (required, valid email)","—","[HTTP 200]
+{ ""status"": true, ""message"": ""success"", ""data"": {} }","[Codes: 404, 429]
+{ ""status"": false, ""message"": ""Email not found"" }"
+"6","Authentication","POST","/api/v1/auth/reset-password","No","[Body]
+{ ""token"": ""<hex from email>"", ""password"": ""NewPass@123"" }
+
+[Field types]
+token: string (required, 32-128 chars)
+password: string (required, min 6)","—","[HTTP 200]
+{ ""status"": true, ""message"": ""success"", ""data"": {} }","[Codes: 400, 429]
+{ ""status"": false, ""message"": ""Invalid or expired token"" }"
+"7","Authentication","GET","/api/v1/auth/me","Yes — Bearer","—","—","[HTTP 200]
+{ ""status"": true, ""message"": ""success"", ""data"": { ""userid"": 1, ""role_id"": 1, ""username"": ""superadmin"" } }","[Codes: 401, 403]
+{ ""status"": false, ""message"": ""Missing or invalid authorization header"" }"
+"8","Dropdown","GET","/api/v1/dropdown/institute","Yes — Bearer","—","—","[HTTP 200]
+{ ""status"": true, ""message"": ""success"", ""data"": [{ ""value"": 1, ""label"": ""Default Institute"" }] }","[Codes: 401, 403]
+{ ""status"": false, ""message"": ""Feature permission not assigned to role"" }"
+"9","Dropdown","GET","/api/v1/dropdown/roles","Yes — Bearer","—","—","[HTTP 200]
+{ ""status"": true, ""message"": ""success"", ""data"": [{ ""value"": 1, ""label"": ""Superadmin"" }] }","[Codes: 401, 403]
+{ ""status"": false, ""message"": ""Feature permission not assigned to role"" }"
+"10","Dropdown","GET","/api/v1/dropdown/fpermissions","Yes — Bearer","—","—","[HTTP 200]
+{ ""status"": true, ""message"": ""success"", ""data"": [{ ""value"": 1, ""label"": ""MASTER_CONFIGURATION"" }] }","[Codes: 401, 403]
+{ ""status"": false, ""message"": ""Feature permission not assigned to role"" }"
+"11","Dropdown","GET","/api/v1/dropdown/bpermissions","Yes — Bearer","—","—","[HTTP 200]
+{ ""status"": true, ""message"": ""success"", ""data"": [{ ""value"": 4, ""label"": ""VIEW"" }] }","[Codes: 401, 403]
+{ ""status"": false, ""message"": ""Feature permission not assigned to role"" }"
+"12","Config / Business","GET","/api/v1/config/business-settings","Yes — Bearer","[Path]
+Alias: /api/v1/business/business-settings, /config/get_business_settings","institute_id: number (required unless institute_terminal_id)
+institute_terminal_id: number (optional — resolves institute+terminal)
+terminal_id: number (optional)
+id: number (optional — single business setting)
+page, pageSize: pagination","[HTTP 200]
+{ ""status"": true, ""message"": ""success"", ""data"": { ""items"": [], ""pagination"": {} } }","[Codes: 400, 401, 403]
+{ ""status"": false, ""message"": ""institute_id or institute_terminal_id is required"" }"
+"13","Config / Business","GET","/api/v1/config/sidebar","Yes — Bearer","[Path]
+Alias: /config/get_sidebar","institute_id (required), terminal_id, iss_id / institutesidebar_id","[HTTP 200]
+{ ""status"": true, ""message"": ""success"", ""data"": { ""sidebar"": [] } }","[Codes: 400, 401, 403]
+{ ""status"": false, ""message"": ""institute_id or institute_terminal_id is required"" }"
+"14","Config / Business","GET","/api/v1/config/screen","Yes — Bearer","[Path]
+Alias: /config/get_screen_config, /config/screenconfig","institute_id, terminal_id, id, page, pageSize, search","[HTTP 200]
+{ ""status"": true, ""message"": ""success"", ""data"": { ""items"": [] } }","[Codes: 400, 401, 403]
+{ ""status"": false, ""message"": ""<validation message>"", ""errors"": [{ ""field"": ""..."", ""message"": ""..."" }] }"
+"15","Config / Business","GET","/api/v1/config/flow","Yes — Bearer","[Path]
+Alias: /config/get_flow_config, /config/flowconfig","institute_id, terminal_id, id, page, pageSize","[HTTP 200]
+{ ""status"": true, ""message"": ""success"", ""data"": { ""items"": [] } }","[Codes: 400, 401, 403]
+{ ""status"": false, ""message"": ""<validation message>"", ""errors"": [{ ""field"": ""..."", ""message"": ""..."" }] }"
+"16","Config / Business","GET","/api/v1/config/settings","Yes — Bearer","[Path]
+Alias: /config/get_settings_config","institute_id, terminal_id","[HTTP 200]
+{ ""status"": true, ""message"": ""success"", ""data"": {} }","[Codes: 400, 401, 403]
+{ ""status"": false, ""message"": ""<validation message>"", ""errors"": [{ ""field"": ""..."", ""message"": ""..."" }] }"
+"17","Config / Business","GET","/api/v1/config/instituteerrormap","Yes — Bearer","—","institute_id, terminal_id, page, pageSize","[HTTP 200]
+{ ""status"": true, ""message"": ""success"", ""data"": { ""items"": [] } }","[Codes: 400, 401, 403]
+{ ""status"": false, ""message"": ""<validation message>"", ""errors"": [{ ""field"": ""..."", ""message"": ""..."" }] }"
+"18","Config / Business","GET","/api/v1/config/institutesidebarsettings","Yes — Bearer","—","institute_id, terminal_id","[HTTP 200]
+{ ""status"": true, ""message"": ""success"", ""data"": {} }","[Codes: 400, 401, 403]
+{ ""status"": false, ""message"": ""<validation message>"", ""errors"": [{ ""field"": ""..."", ""message"": ""..."" }] }"
+"19","Config / Business","PUT","/api/v1/config/business-settings/control","Yes — Bearer","[Body]
+{ ""institute_id"": 1, ""terminal_id"": null, ""settings"": [] }
+
+[Field types]
+Payload per configService.updateControlBusinesssettings","—","[HTTP 200]
+{ ""status"": true, ""message"": ""success"", ""data"": {} }","[Codes: 400, 401, 403]
+{ ""status"": false, ""message"": ""<validation message>"", ""errors"": [{ ""field"": ""..."", ""message"": ""..."" }] }"
+"20","Config / Business","PUT","/api/v1/config/institutesidebarsettings","Yes — Bearer","[Body]
+{ ""..."": ""sidebar assignment payload"" }
+
+[Field types]
+Per configService.updateControlISS","—","[HTTP 200]
+{ ""status"": true, ""message"": ""success"", ""data"": {} }","[Codes: 400, 401, 403]
+{ ""status"": false, ""message"": ""<validation message>"", ""errors"": [{ ""field"": ""..."", ""message"": ""..."" }] }"
+"21","Config / Business","PUT","/api/v1/config/instituteerrormap","Yes — Bearer","[Body]
+{ ""..."": ""error map payload"" }
+
+[Field types]
+Per configService.updateControlInsErrMap","—","[HTTP 200]
+{ ""status"": true, ""message"": ""success"", ""data"": {} }","[Codes: 400, 401, 403]
+{ ""status"": false, ""message"": ""<validation message>"", ""errors"": [{ ""field"": ""..."", ""message"": ""..."" }] }"
+"22","Config / Business","PUT","/api/v1/config/screenconfig/:id","Yes — Bearer","[Body]
+{ ""value"": ""<json or text config>"" }
+
+[Path]
+id: number
+
+[Field types]
+value: string/text (required in body)","—","[HTTP 200]
+{ ""status"": true, ""message"": ""success"", ""data"": {} }","[Codes: 400, 401, 403, 404]
+{ ""status"": false, ""message"": ""Not found"" }"
+"23","Config / Business","PUT","/api/v1/config/flowconfig/:id","Yes — Bearer","[Body]
+{ ""value"": ""<flow json>"" }
+
+[Path]
+id: number
+
+[Field types]
+value: string/text","—","[HTTP 200]
+{ ""status"": true, ""message"": ""success"", ""data"": {} }","[Codes: 400, 401, 403, 404]
+{ ""status"": false, ""message"": ""Not found"" }"
+"24","Feature Permissions","GET","/api/v1/fpermissions/nested","Yes — Bearer","—","—","[HTTP 200]
+{ ""status"": true, ""message"": ""success"", ""data"": [{ ""id"": 1, ""name"": ""..."", ""children"": [] }] }","[Codes: 401, 403]
+{ ""status"": false, ""message"": ""Feature permission not assigned to role"" }"
+"25","JSON Settings","GET","/api/v1/jsonsettings","Yes — Bearer","—","search / filter query params per jsonSettingsService.list","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""..."",
+  ""count"": 10,
+  ""data"": [{ ""id"": 1, ""name"": ""..."", ""value"": ""..."" }]
+}","[Codes: 401, 403]
+{ ""status"": false, ""message"": ""Feature permission not assigned to role"" }"
+"26","JSON Settings","GET","/api/v1/jsonsettings/:id","Yes — Bearer","[Path]
+id: number","—","[HTTP 200]
+{ ""status"": true, ""message"": ""Data retrieved successfully"", ""data"": { ""id"": 1, ""name"": """", ""value"": """" } }","[Codes: 401, 403, 404]
+{ ""status"": false, ""message"": ""Not found"" }"
+"27","JSON Settings","PUT","/api/v1/jsonsettings/:id","Yes — Bearer","[Body]
+{ ""value"": ""{ \""key\"": \""value\"" }"" }
+
+[Path]
+id: number
+
+[Field types]
+value: string (required) — JSON text stored in DB","—","[HTTP 200]
+{ ""status"": true, ""message"": ""JSON settings updated successfully"" }","[Codes: 400, 401, 403, 404]
+{ ""status"": false, ""message"": ""Not found"" }"
+"28","Runtime (LMS)","POST","/api/v1/runtime/lookupuser","Yes — Bearer","[Body]
+{
+  ""uid"": ""PATRON001"",
+  ""itemid"": ""optional"",
+  ""insid"": 1,
+  ""terminalid"": 1
+}
+
+[Field types]
+uid: string (patron id)
+itemid: string (optional)
+insid: number | string (institute id or name)
+terminalid: number (optional)","—","[HTTP 200]
+// Valid patron (SIP Patron Info / NCIP LookupUser):
+{
+  ""status"": true,
+  ""message"": ""success"",
+  ""patronid"": ""PATRON001"",
+  ""name"": ""John Doe"",
+  ""department"": ""CS"",
+  ""email"": ""john@example.com"",
+  ""mobile"": ""9876543210"",
+  ""photo"": null,
+  ""fine"": ""25.00"",
+  ""limit"": ""5"",
+  ""loaneditemscount"": ""2"",
+  ""loaneditems"": [{ ""itemid"": ""BK001"", ""title"": ""Book A"", ""duedate"": ""2026-06-01"", ""fine"": ""0"" }],
+  ""overdueitemscount"": ""1"",
+  ""overdueitems"": [{ ""itemid"": ""BK002"", ""title"": ""Book B"", ""duedate"": ""2026-04-01"", ""fine"": ""25.00"" }]
+}
+
+// Invalid patron (HTTP 200, status false):
+{
+  ""status"": false,
+  ""message"": ""Invalid cardnumber"",
+  ""patronid"": """",
+  ""loaneditems"": [],
+  ""overdueitems"": []
+}","[Codes: 400, 401, 403, 502]
+{ ""status"": false, ""message"": ""insid is invalid"" }
+{ ""status"": false, ""message"": ""Unauthorized institute access"" }
+{ ""status"": false, ""message"": ""No active terminal found for this institute..."" }
+{ ""status"": false, ""message"": ""SIP LMS host/port configuration missing in business settings"" }
+{ ""status"": false, ""message"": ""NCIP settings missing in businesssettings..."" }
+{ ""status"": false, ""message"": ""LMS operation timeout"" }"
+"29","Runtime (LMS)","POST","/api/v1/runtime/lookupitemtitle","Yes — Bearer","[Body]
+{
+  ""itemid"": [""BK001"", ""BK002""],
+  ""insid"": 1
+}
+
+[Field types]
+itemid: string[] (required, non-empty)
+insid: number | string (required)","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""success"",
+  ""data"": [{ ""itemid"": ""BK001"", ""title"": ""Book Title"" }]
+}","[Codes: 400, 401, 403]
+{ ""status"": false, ""message"": ""itemid must be a non-empty array"" }"
+"30","Runtime (LMS)","POST","/api/v1/runtime/bookdetails","Yes — Bearer","[Body]
+{
+  ""barcode"": [""1234567890""],
+  ""insid"": 1
+}
+
+[Field types]
+barcode: string[] (required, non-empty)
+insid: number (optional — uses first LMS config if omitted)","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Book details fetched successfully"",
+  ""data"": [{
+    ""barcode"": ""1234567890"",
+    ""title"": ""Introduction to Algorithms"",
+    ""circulationStatus"": ""Available"",
+    ""dueDate"": ""2026-06-15"",
+    ""feeAmount"": 0,
+    ""feeType"": """",
+    ""mediaType"": ""Book"",
+    ""owner"": """",
+    ""currentLocation"": ""STACK-A"",
+    ""permanentLocation"": ""STACK-A""
+  }]
+}","[Codes: 400, 401, 403, 404, 502]
+{ ""status"": false, ""message"": ""barcode must be a non-empty array"" }
+{ ""status"": false, ""message"": ""Barcode 1234567890 not found"" }
+{ ""status"": false, ""message"": ""Unauthorized institute access"" }
+{ ""status"": false, ""message"": ""LMS communication configuration missing"" }"
+"31","Runtime (LMS)","POST","/api/v1/runtime/checkoutitem","Yes — Bearer","[Body]
+{
+  ""patronid"": ""PATRON001"",
+  ""itemid"": [""BK001""],
+  ""insid"": 1,
+  ""terminalid"": 1
+}
+
+[Field types]
+patronid: string (required)
+itemid: string[] (required)
+insid: number | string (required)
+terminalid: number (optional)","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""success"",
+  ""patronid"": ""PATRON001"",
+  ""data"": [{ ""itemid"": ""BK001"", ""status"": ""SUCCESS"", ""title"": """", ""duedate"": """" }]
+}","[Codes: 400, 401, 403, 502]
+{ ""status"": false, ""message"": ""patronid is mandatory and must be string"" }
+{ ""status"": false, ""message"": ""itemid must be a non-empty array"" }
+// Partial success (HTTP 200):
+{ ""status"": true, ""data"": [{ ""itemid"": ""BK001"", ""status"": ""SUCCESS"" }, { ""itemid"": ""BK002"", ""status"": ""FAIL"", ""remarks"": ""..."" }] }"
+"32","Runtime (LMS)","POST","/api/v1/runtime/checkinitem","Yes — Bearer","[Body]
+{
+  ""itemid"": [""BK001""],
+  ""insid"": 1,
+  ""terminalid"": 1
+}
+
+[Field types]
+itemid: string[] (required)
+insid: number | string (required)
+terminalid: number (optional)","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""success"",
+  ""patronid"": """",
+  ""data"": [{
+    ""itemid"": ""BK001"",
+    ""status"": ""SUCCESS"",
+    ""title"": ""Book Title"",
+    ""fine"": 0,
+    ""hold"": false
+  }]
+}","[Codes: 400, 401, 403, 502]
+{ ""status"": false, ""message"": ""itemid must be a non-empty array"" }
+{ ""status"": true, ""data"": [{ ""status"": ""FAIL"", ""remarks"": ""Checkin failed"" }] }"
+"33","Runtime (LMS)","POST","/api/v1/runtime/renewitem","Yes — Bearer","[Body]
+{
+  ""patronid"": ""PATRON001"",
+  ""itemid"": [""BK001""],
+  ""insid"": 1,
+  ""terminalid"": 1
+}
+
+[Field types]
+patronid: string (required)
+itemid: string[] (required)
+insid, terminalid: same as checkout","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""success"",
+  ""patronid"": ""PATRON001"",
+  ""name"": """",
+  ""data"": [{ ""itemid"": ""BK001"", ""status"": ""SUCCESS"", ""title"": ""Book Title"", ""duedate"": ""2026-07-15"" }]
+}","[Codes: 400, 401, 403, 502]
+{ ""status"": false, ""message"": ""itemid must be a non-empty array"" }
+{ ""status"": false, ""message"": ""patronid is mandatory and must be string"" }
+{ ""status"": false, ""message"": ""LMS operation timeout"" }"
+"34","Runtime (LMS)","GET","/api/v1/runtime/librarycollection","Yes — Bearer","—","insid | institute_id: optional (access check only; not sent to Koha)
+page, pageSize: N/A","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Library collection fetched successfully"",
+  ""data"": {
+    ""totalBooks"": 821,
+    ""categories"": [
+      { ""label"": ""Books"", ""count"": 816 },
+      { ""label"": ""Reference"", ""count"": 5 }
+    ]
+  }
+}","[Codes: 401, 403, 502, 503, 504]
+{ ""status"": false, ""message"": ""Koha transaction API is not configured. Set KOHA_TRANSACTION_API_BASE_URL..."" }
+{ ""status"": false, ""message"": ""Invalid library collection response from Koha"" }
+{ ""status"": false, ""message"": ""Koha API request timed out"" }
+{ ""status"": false, ""message"": ""Unauthorized institute access"" }"
+"35","Runtime (LMS)","POST","/api/v1/runtime/librarycollection","Yes — Bearer","[Body]
+{ ""insid"": 1 }
+
+[Field types]
+insid | institute_id: optional (merged with query for access check)","Same as GET","[HTTP 200]
+Same as GET /runtime/librarycollection","[Codes: 401, 403, 502, 503, 504]
+Same as GET /runtime/librarycollection"
+"36","Fine Payments","POST","/api/v1/fines","No","[Body]
+{ ""patronid"": ""K00001"" }
+
+[Field types]
+patronid: string (required)","—","[HTTP 200]
+{
+  ""success"": true,
+  ""data"": {
+    ""user"": { ""patronid"": ""K00001"", ""fine"": ""50"" },
+    ""loaned_items"": [
+      { ""itemid"": ""BK001"", ""title"": ""Book A"", ""date_due"": ""2026-05-01"", ""fine"": 0 }
+    ],
+    ""overdue_items"": [
+      { ""itemid"": ""BK002"", ""title"": ""Book B"", ""date_due"": ""2026-04-01"", ""fine"": 25 }
+    ],
+    ""total_outstanding"": 25
+  }
+}","[Codes: 400, 502]
+{ ""status"": false, ""message"": ""patronid is required"" }
+Koha integration errors (502)"
+"37","Fine Payments","POST","/api/v1/fine-payments/create-qr","No","[Body]
+{
+  ""patronid"": ""K00001"",
+  ""pay_amount"": 50.00,
+  ""items"": [
+    { ""itemid"": ""BK002"", ""amount"": 25.00 },
+    { ""itemid"": ""BK003"", ""amount"": 25.00 }
+  ]
+}
+
+[Field types]
+patronid: string (required)
+pay_amount: number (required, must equal sum of items[].amount)
+items: array (required, non-empty)
+  itemid: string (required, unique, must exist in Koha overdue_items)
+  amount: number (required, > 0, <= pending fine per item)","—","[HTTP 200]
+{
+  ""success"": true,
+  ""patronid"": ""K00001"",
+  ""pay_amount"": 50,
+  ""total_amount"": 50,
+  ""items"": [{ ""itemid"": ""BK002"", ""amount"": 25 }],
+  ""allocated_items"": [{ ""itemid"": ""BK002"", ""amount"": 25 }],
+  ""qr_code_id"": ""qr_xxxxxxxx"",
+  ""payment_link_id"": ""qr_xxxxxxxx"",
+  ""qr_image_url"": ""https://..."",
+  ""qr_image"": ""data:image/png;base64,...""
+}","[Codes: 400, 502]
+{ ""status"": false, ""message"": ""patronid is required"" }
+{ ""status"": false, ""message"": ""items is required and must be a non-empty array"" }
+{ ""status"": false, ""message"": ""Duplicate itemid: BK002"" }
+{ ""status"": false, ""message"": ""pay_amount must match the sum of item amounts"" }
+{ ""status"": false, ""message"": ""Amount exceeds pending fine"" }
+{ ""status"": false, ""message"": ""No pending fine amount"" }
+{ ""status"": false, ""message"": ""Invalid itemid: BK999"" }"
+"38","Fine Payments","GET","/api/v1/fine-payments/status/:paymentLinkId","No","[Path]
+paymentLinkId: Razorpay qr_code_id (e.g. qr_xxxxxxxx)","—","[HTTP 200]
+{
+  ""success"": true,
+  ""status"": ""PENDING"",
+  ""total_amount"": 50,
+  ""allocated_items"": [{ ""itemid"": ""BK002"", ""amount"": 25 }],
+  ""razorpay"": {
+    ""qr_status"": ""active"",
+    ""payments_count"": 0,
+    ""payments_amount_received"": 0
+  }
+}
+
+// After payment:
+{
+  ""success"": true,
+  ""status"": ""SUCCESS"",
+  ""total_amount"": 50,
+  ""allocated_items"": [{ ""itemid"": ""BK002"", ""amount"": 25 }]
+}","[Codes: 400, 402, 404, 502]
+{ ""status"": false, ""message"": ""payment reference id is required"" }
+{ ""status"": false, ""message"": ""Payment transaction not found"" }
+{ ""status"": false, ""message"": ""Payment amount received is less than requested total"" }
+{ ""status"": false, ""message"": ""Razorpay QR amount does not match payment plan total"" }"
+"39","Fine Payments","POST","/api/v1/razorpay/webhook","No (signature verified)","[Body]
+Razorpay event JSON (raw body used for signature):
+{
+  ""event"": ""qr_code.credited"",
+  ""payload"": { ""qr_code"": { ""entity"": { ""id"": ""qr_xxx"" } } }
+}
+
+[Field types]
+Header: x-razorpay-signature (required)
+Events handled: qr_code.credited, payment.captured","—","[HTTP 200]
+{ ""success"": true }
+{ ""success"": true, ""duplicate"": true }
+{ ""success"": true, ""ignored"": true }
+{ ""success"": true, ""pending"": true }","[Codes: 400]
+HTTP 400 body text: Invalid signature"
+"40","Tagging","POST","/api/v1/tagging/write","Yes — Bearer","[Body]
+{
+  ""institute_id"": 1,
+  ""terminal_id"": 1,
+  ""uid"": ""E00401500A1B2C3D"",
+  ""tagnumber"": ""TAG-00042""
+}
+
+[Field types]
+institute_id | insid: number or institute name (required, one of)
+terminal_id: number (required, must belong to institute)
+uid: string (required, max 150)
+tagnumber: string (required, max 150)","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Tagging record created"",
+  ""data"": {
+    ""action"": ""created"",
+    ""item"": {
+      ""id"": 1,
+      ""institute_id"": 1,
+      ""institute_name"": ""Default Institute"",
+      ""terminal_id"": 1,
+      ""terminal_name"": ""Counter-1"",
+      ""uid"": ""E00401500A1B2C3D"",
+      ""tagnumber"": ""TAG-00042"",
+      ""createdat"": ""2026-05-26T10:00:00.000Z"",
+      ""lastmodifiedat"": ""2026-05-26T10:00:00.000Z""
+    }
+  }
+}","[Codes: 400, 401, 403]
+{ ""status"": false, ""message"": ""terminal_id is invalid for this institute"" }
+{ ""status"": false, ""message"": ""institute_id is required"" } (validation)
+{ ""status"": false, ""message"": ""Unauthorized institute access"" }"
+"41","Tagging","GET","/api/v1/tagging/list","Yes — Bearer","—","institute_id | insid: required
+terminal_id: optional
+uid, tagnumber: optional (partial match)
+page: number (default 1)
+pageSize: number (default 50, max 200)
+sortBy: id | uid | tagnumber | createdat | lastmodifiedat
+sortDirection: asc | desc","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Tagging list retrieved successfully"",
+  ""data"": {
+    ""items"": [{
+      ""id"": 1, ""institute_name"": ""..."", ""terminal_name"": ""..."",
+      ""uid"": ""..."", ""tagnumber"": ""..."", ""createdat"": ""..."", ""lastmodifiedat"": ""...""
+    }],
+    ""pagination"": { ""page"": 1, ""pageSize"": 50, ""totalRows"": 10, ""totalPages"": 1 }
+  }
+}","[Codes: 400, 401, 403]
+{ ""status"": false, ""message"": ""<validation message>"", ""errors"": [{ ""field"": ""..."", ""message"": ""..."" }] }
+{ ""status"": false, ""message"": ""Feature permission not assigned to role"" }"
+"42","Tagging","GET","/api/v1/tagging/report","Yes — Bearer","—","Same as /tagging/list plus:
+fromDate, toDate: ISO date (optional)
+search: string (optional, matches uid or tagnumber)","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Tagging report retrieved successfully"",
+  ""data"": {
+    ""filters"": { ""instituteId"": 1, ""fromDate"": ""..."", ""toDate"": ""..."", ""search"": null },
+    ""columns"": [{ ""key"": ""id"", ""label"": ""ID"" }, ...],
+    ""rows"": [...],
+    ""pagination"": { ""page"": 1, ""pageSize"": 50, ""totalRows"": 5, ""totalPages"": 1 }
+  }
+}","[Codes: 400, 401, 403]
+{ ""status"": false, ""message"": ""fromDate must be before or equal to toDate"" }"
+"43","UID Patron","GET","/api/v1/uid/:uid","Yes — Bearer","[Path]
+uid: string (required, 1-150 chars)","institute_id | insid: required (number or institute name)","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Patron validated successfully"",
+  ""data"": { ""..."": ""patron validation payload from LMS/tagging"" }
+}","[Codes: 400, 401, 403, 404]
+{ ""status"": false, ""message"": ""<validation message>"", ""errors"": [{ ""field"": ""..."", ""message"": ""..."" }] }
+{ ""status"": false, ""message"": ""Feature permission not assigned to role"" }
+{ ""status"": false, ""message"": ""Not found"" }"
+"44","Dashboard","GET","/api/v1/dashboard","Yes — Bearer","—","institute_id | insid: required
+terminal_id | terminalid: optional
+period: today | yesterday | last7days | last30days | custom
+from, to: required if period=custom (YYYY-MM-DD)","[HTTP 200]
+{ ""status"": true, ""message"": ""success"", ""data"": { ""summary"": {}, ""totalTransactions"": {}, ""peakActivity"": {}, ""recentIssues"": {} } }","[Codes: 400, 401, 403]
+{ ""status"": false, ""message"": ""institute_id is mandatory"" }"
+"45","Dashboard","GET","/api/v1/dashboard/summary","Yes — Bearer","—","Same as dashboard overview","[HTTP 200]
+{ ""status"": true, ""message"": ""success"", ""data"": { ""filters"": {}, ""issued"": 0, ""returned"": 0, ""renewed"": 0, ""overdue"": 0 } }","[Codes: 400, 401, 403]
+{ ""status"": false, ""message"": ""<validation message>"", ""errors"": [{ ""field"": ""..."", ""message"": ""..."" }] }"
+"46","Dashboard","GET","/api/v1/dashboard/total-transactions","Yes — Bearer","—","Same as dashboard overview","[HTTP 200]
+{ ""status"": true, ""message"": ""success"", ""data"": { ""labels"": [], ""issue"": [], ""return"": [], ""renew"": [] } }","[Codes: 400, 401, 403]
+{ ""status"": false, ""message"": ""<validation message>"", ""errors"": [{ ""field"": ""..."", ""message"": ""..."" }] }"
+"47","Dashboard","GET","/api/v1/dashboard/peak-activity","Yes — Bearer","—","Same as dashboard overview","[HTTP 200]
+{ ""status"": true, ""message"": ""success"", ""data"": { ""labels"": [], ""values"": [] } }","[Codes: 400, 401, 403]
+{ ""status"": false, ""message"": ""<validation message>"", ""errors"": [{ ""field"": ""..."", ""message"": ""..."" }] }"
+"48","Dashboard","GET","/api/v1/dashboard/recent-issues","Yes — Bearer","—","institute_id, period, from, to, limit (1-50, default 10)","[HTTP 200]
+{ ""status"": true, ""message"": ""success"", ""data"": { ""items"": [{ ""patronid"", ""title"", ""duedate"", ""name"", ""photo"" }] } }","[Codes: 400, 401, 403]
+{ ""status"": false, ""message"": ""<validation message>"", ""errors"": [{ ""field"": ""..."", ""message"": ""..."" }] }"
+"49","Reports","GET","/api/v1/reports","Yes — Bearer","—","—","[HTTP 200]
+{ ""status"": true, ""message"": ""success"", ""data"": { ""items"": [{ ""id"", ""report_code"", ""report_name"", ""sidebar_name"", ""allow_pdf"", ""allow_excel"" }] } }","[Codes: 401, 403]
+{ ""status"": false, ""message"": ""Feature permission not assigned to role"" }"
+"50","Reports","GET","/api/v1/reportslist","Yes — Bearer","—","—","[HTTP 200]
+{ ""status"": true, ""message"": ""success"", ""data"": { ""items"": [{ ""id"", ""report_code"", ""report_name"", ""sidebar_name"", ""description"", ""sort_order"", ""allow_pdf"", ""allow_excel"", ""is_active"", ""created_at"" }] } }","[Codes: 401, 403]
+{ ""status"": false, ""message"": ""Feature permission not assigned to role"" }"
+"51","Reports","GET","/api/v1/reports/:id","Yes — Bearer","[Path]
+id: report id","—","[HTTP 200]
+{ ""status"": true, ""message"": ""success"", ""data"": { ""report"": {}, ""filters"": [], ""placeholders"": [] } }","[Codes: 401, 403, 404]
+{ ""status"": false, ""message"": ""Not found"" }"
+"52","Reports","GET","/api/v1/reports/:id/filters/:filterId/options","Yes — Bearer","[Path]
+id, filterId (report_filters.id)","instituteId: number (when filter SQL uses #instituteId#)","[HTTP 200]
+{ ""status"": true, ""message"": ""success"", ""data"": { ""options"": [{ ""value"", ""label"" }] } }","[Codes: 400, 401, 403, 404]
+{ ""status"": false, ""message"": ""Not found"" }"
+"53","Reports","POST","/api/v1/reports/1/execute","Yes — Bearer","[Body]
+{
+  ""filters"": {
+    ""instituteId"": 1,
+    ""fromDate"": ""2026-05-01"",
+    ""toDate"": ""2026-05-15"",
+    ""terminalId"": """",
+    ""cardid"": """",
+    ""bookid"": """",
+    ""username"": """"
+  },
+  ""pagination"": { ""page"": 1, ""pageSize"": 50 },
+  ""sort"": { ""column"": ""transtime"", ""direction"": ""desc"" }
+}
+
+[Path]
+id=1 (issue; confirm via GET /reports)
+
+[Field types]
+filters.instituteId: number (required)
+filters.fromDate, toDate: YYYY-MM-DD (required)
+Optional: terminalId, cardid, bookid, username
+Flat body supported (root-level keys merged)
+Aliases: insid, institute_id, from, to","—","[HTTP 200]
+{ ""status"": true, ""message"": ""success"", ""data"": { ""report"", ""appliedFilters"", ""columns"", ""rows"", ""pagination"", ""meta"" } }","[Codes: 400, 401, 403]
+{ ""status"": false, ""message"": ""Institute is required (use filters.instituteId in POST body)"" }"
+"54","Reports","POST","/api/v1/reports/2/execute","Yes — Bearer","[Body]
+Same as Issue execute
+
+[Path]
+id=2
+
+[Field types]
+Same as Issue","—","[HTTP 200]
+Same structure; status=return","[Codes: 400, 401, 403]
+Same as Issue execute"
+"55","Reports","POST","/api/v1/reports/3/execute","Yes — Bearer","[Body]
+Same as Issue execute
+
+[Path]
+id=3
+
+[Field types]
+Same as Issue","—","[HTTP 200]
+Same structure; status=renew","[Codes: 400, 401, 403]
+Same as Issue execute"
+"56","Reports","POST","/api/v1/reports/4/execute","Yes — Bearer","[Body]
+{
+  ""filters"": {
+    ""instituteId"": 1,
+    ""asOfDate"": ""2026-05-15"",
+    ""terminalId"": """",
+    ""cardid"": """",
+    ""bookid"": """"
+  },
+  ""pagination"": { ""page"": 1, ""pageSize"": 50 }
+}
+
+[Path]
+id=4
+
+[Field types]
+instituteId: required
+asOfDate: required (or send toDate — auto-mapped)
+Optional: terminalId, cardid, bookid","—","[HTTP 200]
+{ ""status"": true, ""message"": ""success"", ""data"": { ""rows"": [{ ""overdue_days"", ""issued_at"", ""itemid"", ""patronid"" }] } }","[Codes: 400, 401, 403]
+{ ""status"": false, ""message"": ""As Of Date is required (use filters.asOfDate in POST body)"" }"
+"57","Reports","POST","/api/v1/reports/:id/export","Yes — Bearer","[Body]
+{ ""format"": ""excel"", ""filters"": { ""instituteId"": 1, ""fromDate"": ""..."", ""toDate"": ""..."" } }
+
+[Path]
+id
+
+[Field types]
+format: ""pdf"" | ""excel"" (required)
+filters: same as execute","—","[HTTP 200]
+Binary file (xlsx or pdf) — NOT JSON","[Codes: 400, 401, 403]
+{ ""status"": false, ""message"": ""format must be pdf or excel"" }"
+"58","Reports","POST","/api/v1/reports","Yes — Bearer","[Body]
+{ ""report_code"", ""report_name"", ""sidebar_name"", ""query_text"", ""filters"": [] }
+
+[Field types]
+See reports-module.md — SELECT only query_text","—","[HTTP 201]
+{ ""status"": true, ""message"": ""success"", ""data"": { ""id"", ""report_code"", ""report_name"" } }","[Codes: 400, 401, 403]
+{ ""status"": false, ""message"": ""Invalid query: only SELECT statements are allowed"" }"
+"59","Reports","PUT","/api/v1/reports/:id","Yes — Bearer","[Body]
+Partial report + filters array
+
+[Path]
+id
+
+[Field types]
+Same as create (fields optional)","—","[HTTP 200]
+{ ""status"": true, ""message"": ""success"", ""data"": { ""id"" } }","[Codes: 400, 401, 403, 404]
+{ ""status"": false, ""message"": ""Not found"" }"
+"60","Reports","DELETE","/api/v1/reports/:id","Yes — Bearer","[Path]
+id","—","[HTTP 200]
+{ ""status"": true, ""message"": ""success"", ""data"": {} }","[Codes: 401, 403, 404]
+{ ""status"": false, ""message"": ""Not found"" }"
+"61","CRUD — Users","GET","/api/v1/crud/users","Yes — Bearer","[Path]
+table path: users (registry: users)
+URL alias: /crud/user","page, limit (1-100), search, sort_by, sort_order","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Users retrieved successfully"",
+  ""count"": 2,
+  ""data"": [
+  {
+    ""id"": 1,
+    ""username"": ""superadmin"",
+    ""email"": ""admin@example.com"",
+    ""mobileno"": ""9000000001"",
+    ""image"": ""/api/v1/uploads/users/superadmin.png"",
+    ""password"": ""*******"",
+    ""status"": 1,
+    ""role_id"": 1,
+    ""institute_id"": [1]
+  }
+]
+}","[Codes: 400, 401, 403]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }"
+"62","CRUD — Users","GET","/api/v1/crud/users/:id","Yes — Bearer","[Path]
+id: number (required)","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""User retrieved successfully"",
+  ""data"": {
+  ""id"": 1,
+  ""username"": ""superadmin"",
+  ""email"": ""admin@example.com"",
+  ""mobileno"": ""9000000001"",
+  ""image"": ""/api/v1/uploads/users/superadmin.png"",
+  ""password"": ""*******"",
+  ""status"": 1,
+  ""role_id"": 1,
+  ""institute_id"": [1]
+}
+}","[Codes: 400, 401, 403, 404]
+404: { ""status"": false, ""message"": ""Record not found"" }
+404: { ""status"": false, ""message"": ""CRUD is not enabled for table 'xyz'"" }"
+"63","CRUD — Users","POST","/api/v1/crud/users","Yes — Bearer","[Body]
+{
+  ""username"": ""librarian01"",
+  ""password"": ""1234"",
+  ""email"": ""librarian@example.com"",
+  ""mobileno"": ""9876543210"",
+  ""role_id"": 2,
+  ""status"": true,
+  ""institute_id"": [1, 2]
+}
+
+[Path]
+table: users
+URL alias: /crud/user
+
+[Field types]
+username: string (required, unique)
+password: string (required)
+email: string (required, unique, email format)
+mobileno: string (required, unique, exactly 10 digits)
+role_id: number (required, FK → role.id)
+status: boolean (required) — also 0/1 accepted
+institute_id: number[] (required on create) — maps to usersinstitutemap
+image: string (optional; or multipart file field ""image"" on POST)","—","[HTTP 201]
+{
+  ""success"": true,
+  ""message"": ""Record created successfully""
+}","[Codes: 400, 401, 403, 409]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }
+409: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }"
+"64","CRUD — Users","PUT","/api/v1/crud/users/:id","Yes — Bearer","[Body]
+{
+  ""updates"": {
+    ""username"": ""librarian01"",
+    ""email"": ""librarian@example.com"",
+    ""mobileno"": ""9876543210"",
+    ""role_id"": 2,
+    ""status"": true,
+    ""password"": ""NewPass@123""
+  },
+  ""inserts"": { ""institute_id"": [2] },
+  ""deletes"": { ""institute_id"": [1] }
+}
+
+[Path]
+id: number
+
+[Field types]
+username: string (required, unique)
+password: string (required)
+email: string (required, unique, email format)
+mobileno: string (required, unique, exactly 10 digits)
+role_id: number (required, FK → role.id)
+status: boolean (required) — also 0/1 accepted
+institute_id: number[] (required on create) — maps to usersinstitutemap
+image: string (optional; or multipart file field ""image"" on POST)
+
+Change-tracker UPDATE (optional for all tables):
+{
+  ""updates"": { /* scalar fields to patch */ },
+  ""inserts"": { /* relation keys to add — see table */ },
+  ""deletes"": { /* relation keys to remove — see table */ }
+}
+Plain body (no tracker) is also accepted: { ""field"": ""value"" }
+users — inserts.institute_id / deletes.institute_id manage usersinstitutemap rows.
+Use updates.* for scalar columns. Password hashed server-side.","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Record updated successfully"",
+  ""data"": {
+  ""id"": 1,
+  ""username"": ""superadmin"",
+  ""email"": ""admin@example.com"",
+  ""mobileno"": ""9000000001"",
+  ""image"": ""/api/v1/uploads/users/superadmin.png"",
+  ""password"": ""*******"",
+  ""status"": 1,
+  ""role_id"": 1,
+  ""institute_id"": [1]
+}
+}","[Codes: 400, 401, 403, 404]
+404: { ""status"": false, ""message"": ""Record not found"" }
+404: { ""status"": false, ""message"": ""CRUD is not enabled for table 'xyz'"" }
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }"
+"65","CRUD — Users","DELETE","/api/v1/crud/users/:id","Yes — Bearer","[Path]
+id: number or comma-separated ids e.g. ""1,2,3""","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Record deleted successfully"",
+  ""data"": {}
+}","[Codes: 400, 401, 403]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }"
+"66","CRUD — Institute","GET","/api/v1/crud/institute","Yes — Bearer","[Path]
+table path: institute (registry: institute)","page, limit (1-100), search, sort_by, sort_order","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Institute retrieved successfully"",
+  ""count"": 2,
+  ""data"": [{ ""id"": 1, ""name"": ""Default Institute"", ""status"": 1 }]
+}","[Codes: 400, 401, 403]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }"
+"67","CRUD — Institute","GET","/api/v1/crud/institute/:id","Yes — Bearer","[Path]
+id: number (required)","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Data retrieved successfully"",
+  ""data"": { ""id"": 1, ""name"": ""Default Institute"", ""status"": 1 }
+}","[Codes: 400, 401, 403, 404]
+404: { ""status"": false, ""message"": ""Record not found"" }
+404: { ""status"": false, ""message"": ""CRUD is not enabled for table 'xyz'"" }"
+"68","CRUD — Institute","POST","/api/v1/crud/institute","Yes — Bearer","[Body]
+{ ""name"": ""Central Library"", ""status"": true }
+
+[Path]
+table: institute
+
+[Field types]
+name: string (required, unique)
+status: boolean (required)","—","[HTTP 201]
+{
+  ""success"": true,
+  ""message"": ""Record created successfully""
+}","[Codes: 400, 401, 403, 409]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }
+409: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }"
+"69","CRUD — Institute","PUT","/api/v1/crud/institute/:id","Yes — Bearer","[Body]
+{ ""name"": ""Central Library"", ""status"": true }
+
+[Path]
+id: number
+
+[Field types]
+name: string (required, unique)
+status: boolean (required)
+
+Plain update: send fields directly in JSON body.","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Record updated successfully"",
+  ""data"": { ""id"": 1, ""name"": ""Default Institute"", ""status"": 1 }
+}","[Codes: 400, 401, 403, 404]
+404: { ""status"": false, ""message"": ""Record not found"" }
+404: { ""status"": false, ""message"": ""CRUD is not enabled for table 'xyz'"" }
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }"
+"70","CRUD — Institute","DELETE","/api/v1/crud/institute/:id","Yes — Bearer","[Path]
+id: number or comma-separated ids e.g. ""1,2,3""","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Record deleted successfully"",
+  ""data"": {}
+}","[Codes: 400, 401, 403]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }"
+"71","CRUD — Roles","GET","/api/v1/crud/role","Yes — Bearer","[Path]
+table path: role (registry: role)
+URL alias: /crud/roles","page, limit (1-100), search, sort_by, sort_order","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Roles retrieved successfully"",
+  ""count"": 2,
+  ""data"": [{ ""id"": 2, ""name"": ""Librarian"", ""status"": 1, ""permissions"": [2, 114] }]
+}","[Codes: 400, 401, 403]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }"
+"72","CRUD — Roles","GET","/api/v1/crud/role/:id","Yes — Bearer","[Path]
+id: number (required)","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Role retrieved successfully"",
+  ""data"": { ""id"": 2, ""name"": ""Librarian"", ""status"": 1, ""permissions"": [2, 114] }
+}","[Codes: 400, 401, 403, 404]
+404: { ""status"": false, ""message"": ""Record not found"" }
+404: { ""status"": false, ""message"": ""CRUD is not enabled for table 'xyz'"" }"
+"73","CRUD — Roles","POST","/api/v1/crud/role","Yes — Bearer","[Body]
+{ ""name"": ""Librarian"", ""status"": true, ""permissions"": [2, 114] }
+
+[Path]
+table: role
+URL alias: /crud/roles
+
+[Field types]
+name: string (required, unique)
+status: boolean (required)
+permissions: number[] (optional) — FK fpermissions ids → rolefpermissions","—","[HTTP 201]
+{
+  ""success"": true,
+  ""message"": ""Record created successfully""
+}","[Codes: 400, 401, 403, 409]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }
+409: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }"
+"74","CRUD — Roles","PUT","/api/v1/crud/role/:id","Yes — Bearer","[Body]
+{
+  ""updates"": { ""name"": ""Librarian"", ""status"": true },
+  ""inserts"": { ""permissions"": [114] },
+  ""deletes"": { ""permissions"": [2] }
+}
+
+[Path]
+id: number
+
+[Field types]
+name: string (required, unique)
+status: boolean (required)
+permissions: number[] (optional) — FK fpermissions ids → rolefpermissions
+
+Change-tracker UPDATE (optional for all tables):
+{
+  ""updates"": { /* scalar fields to patch */ },
+  ""inserts"": { /* relation keys to add — see table */ },
+  ""deletes"": { /* relation keys to remove — see table */ }
+}
+Plain body (no tracker) is also accepted: { ""field"": ""value"" }
+role — inserts.permissions / deletes.permissions manage rolefpermissions.","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Record updated successfully"",
+  ""data"": { ""id"": 2, ""name"": ""Librarian"", ""status"": 1, ""permissions"": [2, 114] }
+}","[Codes: 400, 401, 403, 404]
+404: { ""status"": false, ""message"": ""Record not found"" }
+404: { ""status"": false, ""message"": ""CRUD is not enabled for table 'xyz'"" }
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }"
+"75","CRUD — Roles","DELETE","/api/v1/crud/role/:id","Yes — Bearer","[Path]
+id: number or comma-separated ids e.g. ""1,2,3""","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Record deleted successfully"",
+  ""data"": {}
+}","[Codes: 400, 401, 403]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }"
+"76","CRUD — Feature Permissions","GET","/api/v1/crud/fpermissions","Yes — Bearer","[Path]
+table path: fpermissions (registry: fpermissions)
+URL alias: /crud/fpermission","page, limit (1-100), search, sort_by, sort_order","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""FPermissions retrieved successfully"",
+  ""count"": 2,
+  ""data"": [{ ""id"": 3, ""name"": ""Reports"", ""parent_id"": null, ""bpermissions_id"": [4] }]
+}","[Codes: 400, 401, 403]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }"
+"77","CRUD — Feature Permissions","GET","/api/v1/crud/fpermissions/:id","Yes — Bearer","[Path]
+id: number (required)","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Data retrieved successfully"",
+  ""data"": { ""id"": 3, ""name"": ""Reports"", ""parent_id"": null, ""bpermissions_id"": [4] }
+}","[Codes: 400, 401, 403, 404]
+404: { ""status"": false, ""message"": ""Record not found"" }
+404: { ""status"": false, ""message"": ""CRUD is not enabled for table 'xyz'"" }"
+"78","CRUD — Feature Permissions","POST","/api/v1/crud/fpermissions","Yes — Bearer","[Body]
+{ ""name"": ""Reports"", ""parent_id"": null, ""bpermissions_id"": [4] }
+
+[Path]
+table: fpermissions
+URL alias: /crud/fpermission
+
+[Field types]
+name: string (required)
+parent_id: number | null (FK fpermissions)
+bpermissions_id: number[] (optional) → fbpermissions on create","—","[HTTP 201]
+{
+  ""success"": true,
+  ""message"": ""Record created successfully""
+}","[Codes: 400, 401, 403, 409]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }
+409: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }"
+"79","CRUD — Feature Permissions","PUT","/api/v1/crud/fpermissions/:id","Yes — Bearer","[Body]
+{
+  ""updates"": { ""name"": ""Reports"" },
+  ""inserts"": { ""bpermissions_id"": [4] },
+  ""deletes"": { ""bpermissions_id"": [3] }
+}
+
+[Path]
+id: number
+
+[Field types]
+name: string (required)
+parent_id: number | null (FK fpermissions)
+bpermissions_id: number[] (optional) → fbpermissions on create
+
+Change-tracker UPDATE (optional for all tables):
+{
+  ""updates"": { /* scalar fields to patch */ },
+  ""inserts"": { /* relation keys to add — see table */ },
+  ""deletes"": { /* relation keys to remove — see table */ }
+}
+Plain body (no tracker) is also accepted: { ""field"": ""value"" }
+fpermissions — inserts/deletes.bpermissions_id manage fbpermissions.","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Record updated successfully"",
+  ""data"": { ""id"": 3, ""name"": ""Reports"", ""parent_id"": null, ""bpermissions_id"": [4] }
+}","[Codes: 400, 401, 403, 404]
+404: { ""status"": false, ""message"": ""Record not found"" }
+404: { ""status"": false, ""message"": ""CRUD is not enabled for table 'xyz'"" }
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }"
+"80","CRUD — Feature Permissions","DELETE","/api/v1/crud/fpermissions/:id","Yes — Bearer","[Path]
+id: number or comma-separated ids e.g. ""1,2,3""","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Record deleted successfully"",
+  ""data"": {}
+}","[Codes: 400, 401, 403]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }"
+"81","CRUD — Business Permissions","GET","/api/v1/crud/bpermissions","Yes — Bearer","[Path]
+table path: bpermissions (registry: bpermissions)
+URL alias: /crud/bpermission","page, limit (1-100), search, sort_by, sort_order","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""BPermissions retrieved successfully"",
+  ""count"": 2,
+  ""data"": [{ ""id"": 4, ""name"": ""VIEW"" }]
+}","[Codes: 400, 401, 403]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }"
+"82","CRUD — Business Permissions","GET","/api/v1/crud/bpermissions/:id","Yes — Bearer","[Path]
+id: number (required)","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Data retrieved successfully"",
+  ""data"": { ""id"": 4, ""name"": ""VIEW"" }
+}","[Codes: 400, 401, 403, 404]
+404: { ""status"": false, ""message"": ""Record not found"" }
+404: { ""status"": false, ""message"": ""CRUD is not enabled for table 'xyz'"" }"
+"83","CRUD — Business Permissions","POST","/api/v1/crud/bpermissions","Yes — Bearer","[Body]
+{ ""name"": ""Viewreports"" }
+
+[Path]
+table: bpermissions
+URL alias: /crud/bpermission
+
+[Field types]
+name: string (required, unique)","—","[HTTP 201]
+{
+  ""success"": true,
+  ""message"": ""Record created successfully""
+}","[Codes: 400, 401, 403, 409]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }
+409: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }"
+"84","CRUD — Business Permissions","PUT","/api/v1/crud/bpermissions/:id","Yes — Bearer","[Body]
+{ ""name"": ""Viewreports"" }
+
+[Path]
+id: number
+
+[Field types]
+name: string (required, unique)
+
+Plain update: send fields directly in JSON body.","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Record updated successfully"",
+  ""data"": { ""id"": 4, ""name"": ""VIEW"" }
+}","[Codes: 400, 401, 403, 404]
+404: { ""status"": false, ""message"": ""Record not found"" }
+404: { ""status"": false, ""message"": ""CRUD is not enabled for table 'xyz'"" }
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }"
+"85","CRUD — Business Permissions","DELETE","/api/v1/crud/bpermissions/:id","Yes — Bearer","[Path]
+id: number or comma-separated ids e.g. ""1,2,3""","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Record deleted successfully"",
+  ""data"": {}
+}","[Codes: 400, 401, 403]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }"
+"86","CRUD — Sidebar","GET","/api/v1/crud/sidebar","Yes — Bearer","[Path]
+table path: sidebar (registry: sidebar)","page, limit (1-100), search, sort_by, sort_order","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Sidebar retrieved successfully"",
+  ""count"": 2,
+  ""data"": [{
+  ""id"": 10, ""name"": ""Reports"", ""icon"": ""chart"", ""navigationtype"": ""route"",
+  ""route"": ""/reports"", ""flow"": null, ""value"": ""Reports"", ""parent_id"": null, ""fpermissions_id"": 3
+}]
+}","[Codes: 400, 401, 403]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }"
+"87","CRUD — Sidebar","GET","/api/v1/crud/sidebar/:id","Yes — Bearer","[Path]
+id: number (required)","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Data retrieved successfully"",
+  ""data"": { ""id"": 10, ""name"": ""Reports"", ""icon"": ""chart"", ""navigationtype"": ""route"", ""route"": ""/reports"", ""parent_id"": null, ""fpermissions_id"": 3 }
+}","[Codes: 400, 401, 403, 404]
+404: { ""status"": false, ""message"": ""Record not found"" }
+404: { ""status"": false, ""message"": ""CRUD is not enabled for table 'xyz'"" }"
+"88","CRUD — Sidebar","POST","/api/v1/crud/sidebar","Yes — Bearer","[Body]
+{
+  ""name"": ""Reports"",
+  ""icon"": ""chart"",
+  ""navigationtype"": ""route"",
+  ""route"": ""/reports"",
+  ""parent_id"": null,
+  ""fpermissions_id"": 3,
+  ""value"": ""Reports""
+}
+
+[Path]
+table: sidebar
+
+[Field types]
+name: string (required)
+navigationtype: ""group"" | ""route"" | ""flow"" (required logic)
+route: string (required if navigationtype=route)
+flow: string (required if navigationtype=flow)
+parent_id: number | null
+fpermissions_id: number | null","—","[HTTP 201]
+{
+  ""success"": true,
+  ""message"": ""Record created successfully""
+}","[Codes: 400, 401, 403, 409]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }
+409: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }"
+"89","CRUD — Sidebar","PUT","/api/v1/crud/sidebar/:id","Yes — Bearer","[Body]
+{
+  ""name"": ""Reports"",
+  ""icon"": ""chart"",
+  ""navigationtype"": ""route"",
+  ""route"": ""/reports"",
+  ""parent_id"": null,
+  ""fpermissions_id"": 3,
+  ""value"": ""Reports""
+}
+
+[Path]
+id: number
+
+[Field types]
+name: string (required)
+navigationtype: ""group"" | ""route"" | ""flow"" (required logic)
+route: string (required if navigationtype=route)
+flow: string (required if navigationtype=flow)
+parent_id: number | null
+fpermissions_id: number | null
+
+Plain update: send fields directly in JSON body.","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Record updated successfully"",
+  ""data"": { ""id"": 10, ""name"": ""Reports"", ""icon"": ""chart"", ""navigationtype"": ""route"", ""route"": ""/reports"", ""parent_id"": null, ""fpermissions_id"": 3 }
+}","[Codes: 400, 401, 403, 404]
+404: { ""status"": false, ""message"": ""Record not found"" }
+404: { ""status"": false, ""message"": ""CRUD is not enabled for table 'xyz'"" }
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }"
+"90","CRUD — Sidebar","DELETE","/api/v1/crud/sidebar/:id","Yes — Bearer","[Path]
+id: number or comma-separated ids e.g. ""1,2,3""","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Record deleted successfully"",
+  ""data"": {}
+}","[Codes: 400, 401, 403]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }"
+"91","CRUD — Business Settings","GET","/api/v1/crud/businesssettings","Yes — Bearer","[Path]
+table path: businesssettings (registry: businesssettings)","page, limit (1-100), search, sort_by, sort_order","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""BusinessSettings retrieved successfully"",
+  ""count"": 2,
+  ""data"": [{ ""id"": 5, ""name"": ""MaxLoanDays"", ""value"": ""14"", ""options"": null, ""data_type"": ""number"", ""parent_id"": null }]
+}","[Codes: 400, 401, 403]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }"
+"92","CRUD — Business Settings","GET","/api/v1/crud/businesssettings/:id","Yes — Bearer","[Path]
+id: number (required)","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Data retrieved successfully"",
+  ""data"": { ""id"": 5, ""name"": ""MaxLoanDays"", ""value"": ""14"", ""data_type"": ""number"", ""parent_id"": null }
+}","[Codes: 400, 401, 403, 404]
+404: { ""status"": false, ""message"": ""Record not found"" }
+404: { ""status"": false, ""message"": ""CRUD is not enabled for table 'xyz'"" }"
+"93","CRUD — Business Settings","POST","/api/v1/crud/businesssettings","Yes — Bearer","[Body]
+{
+  ""name"": ""MaxLoanDays"",
+  ""value"": ""14"",
+  ""data_type"": ""number"",
+  ""options"": null,
+  ""parent_id"": null
+}
+
+[Path]
+table: businesssettings
+
+[Field types]
+name: string (required)
+data_type: string | number | boolean | json | options (required)
+value, options, parent_id: optional","—","[HTTP 201]
+{
+  ""success"": true,
+  ""message"": ""Record created successfully""
+}","[Codes: 400, 401, 403, 409]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }
+409: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }"
+"94","CRUD — Business Settings","PUT","/api/v1/crud/businesssettings/:id","Yes — Bearer","[Body]
+{
+  ""name"": ""MaxLoanDays"",
+  ""value"": ""14"",
+  ""data_type"": ""number"",
+  ""options"": null,
+  ""parent_id"": null
+}
+
+[Path]
+id: number
+
+[Field types]
+name: string (required)
+data_type: string | number | boolean | json | options (required)
+value, options, parent_id: optional
+
+Plain update: send fields directly in JSON body.","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Record updated successfully"",
+  ""data"": { ""id"": 5, ""name"": ""MaxLoanDays"", ""value"": ""14"", ""data_type"": ""number"", ""parent_id"": null }
+}","[Codes: 400, 401, 403, 404]
+404: { ""status"": false, ""message"": ""Record not found"" }
+404: { ""status"": false, ""message"": ""CRUD is not enabled for table 'xyz'"" }
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }"
+"95","CRUD — Business Settings","DELETE","/api/v1/crud/businesssettings/:id","Yes — Bearer","[Path]
+id: number or comma-separated ids e.g. ""1,2,3""","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Record deleted successfully"",
+  ""data"": {}
+}","[Codes: 400, 401, 403]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }"
+"96","CRUD — Business Institute","GET","/api/v1/crud/businessinstitute","Yes — Bearer","[Path]
+table path: businessinstitute (registry: businessinstitute)","institute_id: number (required for non-superadmin)
+page, limit (1-100), search, sort_by, sort_order","[HTTP 200]
+{
+  ""status"": true,
+  ""totalRecords"": 2,
+  ""totalPages"": 1,
+  ""page"": 1,
+  ""limit"": 10,
+  ""data"": [{
+  ""id"": 1, ""business_id"": 5, ""institute_id"": 1, ""terminal_id"": 1, ""value"": ""14"",
+  ""businesssetting"": { ""id"": 5, ""name"": ""MaxLoanDays"", ""data_type"": ""number"" },
+  ""institute"": { ""id"": 1, ""name"": ""Default Institute"" },
+  ""terminal"": { ""id"": 1, ""name"": ""Counter-1"" }
+}]
+}","[Codes: 400, 401, 403]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }"
+"97","CRUD — Business Institute","GET","/api/v1/crud/businessinstitute/:id","Yes — Bearer","[Path]
+id: number (required) — NOT SUPPORTED for this table","institute_id (if scoped)","[HTTP 404]
+404 Not supported — use GET list with filters. Only legacy tables support GET by id.","[Codes: 400, 401, 403, 404]
+404: { ""status"": false, ""message"": ""Record not found"" }
+404: { ""status"": false, ""message"": ""CRUD is not enabled for table 'xyz'"" }"
+"98","CRUD — Business Institute","POST","/api/v1/crud/businessinstitute","Yes — Bearer","[Body]
+{
+  ""business_id"": 5,
+  ""institute_id"": 1,
+  ""terminal_id"": 1,
+  ""value"": ""14""
+}
+
+[Path]
+table: businessinstitute
+
+[Field types]
+business_id: number (required) — alias businesssettings_id accepted
+institute_id: number (required)
+terminal_id: number (optional)
+value: string","—","[HTTP 201]
+{
+  ""success"": true,
+  ""message"": ""Record created successfully""
+}","[Codes: 400, 401, 403, 409]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }
+409: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }"
+"99","CRUD — Business Institute","PUT","/api/v1/crud/businessinstitute/:id","Yes — Bearer","[Body]
+{
+  ""business_id"": 5,
+  ""institute_id"": 1,
+  ""terminal_id"": 1,
+  ""value"": ""14""
+}
+
+[Path]
+id: number
+
+[Field types]
+business_id: number (required) — alias businesssettings_id accepted
+institute_id: number (required)
+terminal_id: number (optional)
+value: string
+
+Plain update: send fields directly in JSON body.","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Record updated successfully"",
+  ""data"": { /* updated row fields */ }
+}","[Codes: 400, 401, 403, 404]
+404: { ""status"": false, ""message"": ""Record not found"" }
+404: { ""status"": false, ""message"": ""CRUD is not enabled for table 'xyz'"" }
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }"
+"100","CRUD — Business Institute","DELETE","/api/v1/crud/businessinstitute/:id","Yes — Bearer","[Path]
+id: number or comma-separated ids e.g. ""1,2,3""","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Record deleted successfully"",
+  ""data"": {}
+}","[Codes: 400, 401, 403]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }"
+"101","CRUD — Institute Sidebar Settings","GET","/api/v1/crud/institutesidebarsettings","Yes — Bearer","[Path]
+table path: institutesidebarsettings (registry: institutesidebarsettings)","institute_id: number (required for non-superadmin)
+page, limit (1-100), search, sort_by, sort_order","[HTTP 200]
+{
+  ""status"": true,
+  ""totalRecords"": 2,
+  ""totalPages"": 1,
+  ""page"": 1,
+  ""limit"": 10,
+  ""data"": [{
+  ""id"": 1, ""institute_id"": 1, ""sidebar_id"": 10, ""terminal_id"": 1,
+  ""name"": ""Reports"", ""navigationtype"": ""route"", ""route"": ""/reports"",
+  ""sidebar"": { ""id"": 10, ""name"": ""Reports"" }
+}]
+}","[Codes: 400, 401, 403]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }"
+"102","CRUD — Institute Sidebar Settings","GET","/api/v1/crud/institutesidebarsettings/:id","Yes — Bearer","[Path]
+id: number (required) — NOT SUPPORTED for this table","institute_id (if scoped)","[HTTP 404]
+404 Not supported — use GET list with filters. Only legacy tables support GET by id.","[Codes: 400, 401, 403, 404]
+404: { ""status"": false, ""message"": ""Record not found"" }
+404: { ""status"": false, ""message"": ""CRUD is not enabled for table 'xyz'"" }"
+"103","CRUD — Institute Sidebar Settings","POST","/api/v1/crud/institutesidebarsettings","Yes — Bearer","[Body]
+{
+  ""institute_id"": 1,
+  ""sidebar_id"": 10,
+  ""terminal_id"": 1,
+  ""name"": ""Reports"",
+  ""navigationtype"": ""route"",
+  ""route"": ""/reports"",
+  ""value"": ""Reports""
+}
+
+[Path]
+table: institutesidebarsettings
+
+[Field types]
+institute_id, sidebar_id: number (required)
+navigationtype: route | flow | group
+terminal_id: number (optional)","—","[HTTP 201]
+{
+  ""success"": true,
+  ""message"": ""Record created successfully""
+}","[Codes: 400, 401, 403, 409]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }
+409: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }"
+"104","CRUD — Institute Sidebar Settings","PUT","/api/v1/crud/institutesidebarsettings/:id","Yes — Bearer","[Body]
+{
+  ""institute_id"": 1,
+  ""sidebar_id"": 10,
+  ""terminal_id"": 1,
+  ""name"": ""Reports"",
+  ""navigationtype"": ""route"",
+  ""route"": ""/reports"",
+  ""value"": ""Reports""
+}
+
+[Path]
+id: number
+
+[Field types]
+institute_id, sidebar_id: number (required)
+navigationtype: route | flow | group
+terminal_id: number (optional)
+
+Plain update: send fields directly in JSON body.","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Record updated successfully"",
+  ""data"": { /* updated row fields */ }
+}","[Codes: 400, 401, 403, 404]
+404: { ""status"": false, ""message"": ""Record not found"" }
+404: { ""status"": false, ""message"": ""CRUD is not enabled for table 'xyz'"" }
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }"
+"105","CRUD — Institute Sidebar Settings","DELETE","/api/v1/crud/institutesidebarsettings/:id","Yes — Bearer","[Path]
+id: number or comma-separated ids e.g. ""1,2,3""","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Record deleted successfully"",
+  ""data"": {}
+}","[Codes: 400, 401, 403]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }"
+"106","CRUD — Error Detail","GET","/api/v1/crud/errordetail","Yes — Bearer","[Path]
+table path: errordetail (registry: errordetail)","page, limit (1-100), search, sort_by, sort_order","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""ErrorDetail retrieved successfully"",
+  ""count"": 2,
+  ""data"": [{ ""id"": 1, ""code"": ""E001"", ""name"": ""Item not found"" }]
+}","[Codes: 400, 401, 403]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }"
+"107","CRUD — Error Detail","GET","/api/v1/crud/errordetail/:id","Yes — Bearer","[Path]
+id: number (required)","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Data retrieved successfully"",
+  ""data"": { ""id"": 1, ""code"": ""E001"", ""name"": ""Item not found"" }
+}","[Codes: 400, 401, 403, 404]
+404: { ""status"": false, ""message"": ""Record not found"" }
+404: { ""status"": false, ""message"": ""CRUD is not enabled for table 'xyz'"" }"
+"108","CRUD — Error Detail","POST","/api/v1/crud/errordetail","Yes — Bearer","[Body]
+{ ""code"": ""E001"", ""name"": ""Item not found"" }
+
+[Path]
+table: errordetail
+
+[Field types]
+code: string (required, unique)
+name: string (required)","—","[HTTP 201]
+{
+  ""success"": true,
+  ""message"": ""Record created successfully""
+}","[Codes: 400, 401, 403, 409]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }
+409: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }"
+"109","CRUD — Error Detail","PUT","/api/v1/crud/errordetail/:id","Yes — Bearer","[Body]
+{ ""code"": ""E001"", ""name"": ""Item not found"" }
+
+[Path]
+id: number
+
+[Field types]
+code: string (required, unique)
+name: string (required)
+
+Plain update: send fields directly in JSON body.","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Record updated successfully"",
+  ""data"": { ""id"": 1, ""code"": ""E001"", ""name"": ""Item not found"" }
+}","[Codes: 400, 401, 403, 404]
+404: { ""status"": false, ""message"": ""Record not found"" }
+404: { ""status"": false, ""message"": ""CRUD is not enabled for table 'xyz'"" }
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }"
+"110","CRUD — Error Detail","DELETE","/api/v1/crud/errordetail/:id","Yes — Bearer","[Path]
+id: number or comma-separated ids e.g. ""1,2,3""","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Record deleted successfully"",
+  ""data"": {}
+}","[Codes: 400, 401, 403]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }"
+"111","CRUD — Institute Error Map","GET","/api/v1/crud/instituteerrormap","Yes — Bearer","[Path]
+table path: instituteerrormap (registry: instituteerrormap)","institute_id: number (required for non-superadmin)
+page, limit (1-100), search, sort_by, sort_order","[HTTP 200]
+{
+  ""status"": true,
+  ""totalRecords"": 2,
+  ""totalPages"": 1,
+  ""page"": 1,
+  ""limit"": 10,
+  ""data"": [{
+  ""id"": 1, ""institute_id"": 1, ""error_id"": 1, ""terminal_id"": 1, ""value"": ""Item not found"",
+  ""errordetail"": { ""id"": 1, ""code"": ""E001"", ""name"": ""Item not found"" }
+}]
+}","[Codes: 400, 401, 403]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }"
+"112","CRUD — Institute Error Map","GET","/api/v1/crud/instituteerrormap/:id","Yes — Bearer","[Path]
+id: number (required) — NOT SUPPORTED for this table","institute_id (if scoped)","[HTTP 404]
+404 Not supported — use GET list with filters. Only legacy tables support GET by id.","[Codes: 400, 401, 403, 404]
+404: { ""status"": false, ""message"": ""Record not found"" }
+404: { ""status"": false, ""message"": ""CRUD is not enabled for table 'xyz'"" }"
+"113","CRUD — Institute Error Map","POST","/api/v1/crud/instituteerrormap","Yes — Bearer","[Body]
+{ ""institute_id"": 1, ""error_id"": 1, ""terminal_id"": 1, ""value"": ""Item not found"" }
+
+[Path]
+table: instituteerrormap
+
+[Field types]
+institute_id, error_id: number (required)
+terminal_id: number (optional)
+value: string (required)","—","[HTTP 201]
+{
+  ""success"": true,
+  ""message"": ""Record created successfully""
+}","[Codes: 400, 401, 403, 409]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }
+409: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }"
+"114","CRUD — Institute Error Map","PUT","/api/v1/crud/instituteerrormap/:id","Yes — Bearer","[Body]
+{ ""institute_id"": 1, ""error_id"": 1, ""terminal_id"": 1, ""value"": ""Item not found"" }
+
+[Path]
+id: number
+
+[Field types]
+institute_id, error_id: number (required)
+terminal_id: number (optional)
+value: string (required)
+
+Plain update: send fields directly in JSON body.","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Record updated successfully"",
+  ""data"": { /* updated row fields */ }
+}","[Codes: 400, 401, 403, 404]
+404: { ""status"": false, ""message"": ""Record not found"" }
+404: { ""status"": false, ""message"": ""CRUD is not enabled for table 'xyz'"" }
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }"
+"115","CRUD — Institute Error Map","DELETE","/api/v1/crud/instituteerrormap/:id","Yes — Bearer","[Path]
+id: number or comma-separated ids e.g. ""1,2,3""","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Record deleted successfully"",
+  ""data"": {}
+}","[Codes: 400, 401, 403]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }"
+"116","CRUD — Screen Config","GET","/api/v1/crud/screenconfig","Yes — Bearer","[Path]
+table path: screenconfig (registry: screenconfig)","institute_id: number (required for non-superadmin)
+page, limit (1-100), search, sort_by, sort_order","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""ScreenConfig retrieved successfully"",
+  ""count"": 2,
+  ""data"": [{
+  ""id"": 1, ""institute_id"": 1, ""terminal_id"": 1,
+  ""value"": ""{\""screenId\"":\""checkout\"",\""components\"":[]}""
+}]
+}","[Codes: 400, 401, 403]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }"
+"117","CRUD — Screen Config","GET","/api/v1/crud/screenconfig/:id","Yes — Bearer","[Path]
+id: number (required)","institute_id (if scoped)","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Data retrieved successfully"",
+  ""data"": { ""id"": 1, ""institute_id"": 1, ""terminal_id"": 1, ""value"": ""{\""screenId\"":\""checkout\"",\""components\"":[]}"" }
+}","[Codes: 400, 401, 403, 404]
+404: { ""status"": false, ""message"": ""Record not found"" }
+404: { ""status"": false, ""message"": ""CRUD is not enabled for table 'xyz'"" }"
+"118","CRUD — Screen Config","POST","/api/v1/crud/screenconfig","Yes — Bearer","[Body]
+{
+  ""institute_id"": 1,
+  ""terminal_id"": 1,
+  ""value"": { ""screenId"": ""checkout"", ""components"": [] }
+}
+
+[Path]
+table: screenconfig
+
+[Field types]
+institute_id: number (required)
+terminal_id: number (optional)
+value: string or object (stored as JSON string)","—","[HTTP 201]
+{
+  ""success"": true,
+  ""message"": ""Record created successfully""
+}","[Codes: 400, 401, 403, 409]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }
+409: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }"
+"119","CRUD — Screen Config","PUT","/api/v1/crud/screenconfig/:id","Yes — Bearer","[Body]
+{
+  ""institute_id"": 1,
+  ""terminal_id"": 1,
+  ""value"": { ""screenId"": ""checkout"", ""components"": [] }
+}
+
+[Path]
+id: number
+
+[Field types]
+institute_id: number (required)
+terminal_id: number (optional)
+value: string or object (stored as JSON string)
+
+Plain update: send fields directly in JSON body.","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Record updated successfully"",
+  ""data"": { ""id"": 1, ""institute_id"": 1, ""terminal_id"": 1, ""value"": ""{\""screenId\"":\""checkout\"",\""components\"":[]}"" }
+}","[Codes: 400, 401, 403, 404]
+404: { ""status"": false, ""message"": ""Record not found"" }
+404: { ""status"": false, ""message"": ""CRUD is not enabled for table 'xyz'"" }
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }"
+"120","CRUD — Screen Config","DELETE","/api/v1/crud/screenconfig/:id","Yes — Bearer","[Path]
+id: number or comma-separated ids e.g. ""1,2,3""","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Record deleted successfully"",
+  ""data"": {}
+}","[Codes: 400, 401, 403]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }"
+"121","CRUD — Flow Config","GET","/api/v1/crud/flowconfig","Yes — Bearer","[Path]
+table path: flowconfig (registry: flowconfig)","institute_id: number (required for non-superadmin)
+page, limit (1-100), search, sort_by, sort_order","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""FlowConfig retrieved successfully"",
+  ""count"": 2,
+  ""data"": [{
+  ""id"": 1, ""institute_id"": 1, ""terminal_id"": 1,
+  ""value"": ""{\""flowId\"":\""checkout\"",\""steps\"":[],\""transitions\"":{}}""
+}]
+}","[Codes: 400, 401, 403]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }"
+"122","CRUD — Flow Config","GET","/api/v1/crud/flowconfig/:id","Yes — Bearer","[Path]
+id: number (required)","institute_id (if scoped)","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Data retrieved successfully"",
+  ""data"": { ""id"": 1, ""institute_id"": 1, ""terminal_id"": 1, ""value"": ""{\""flowId\"":\""checkout\"",\""steps\"":[],\""transitions\"":{}}"" }
+}","[Codes: 400, 401, 403, 404]
+404: { ""status"": false, ""message"": ""Record not found"" }
+404: { ""status"": false, ""message"": ""CRUD is not enabled for table 'xyz'"" }"
+"123","CRUD — Flow Config","POST","/api/v1/crud/flowconfig","Yes — Bearer","[Body]
+{
+  ""institute_id"": 1,
+  ""terminal_id"": 1,
+  ""value"": { ""flowId"": ""checkout"", ""steps"": [], ""transitions"": {} }
+}
+
+[Path]
+table: flowconfig
+
+[Field types]
+institute_id: number (required)
+terminal_id: number (optional)
+value: string or object (flow JSON)","—","[HTTP 201]
+{
+  ""success"": true,
+  ""message"": ""Record created successfully""
+}","[Codes: 400, 401, 403, 409]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }
+409: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }"
+"124","CRUD — Flow Config","PUT","/api/v1/crud/flowconfig/:id","Yes — Bearer","[Body]
+{
+  ""institute_id"": 1,
+  ""terminal_id"": 1,
+  ""value"": { ""flowId"": ""checkout"", ""steps"": [], ""transitions"": {} }
+}
+
+[Path]
+id: number
+
+[Field types]
+institute_id: number (required)
+terminal_id: number (optional)
+value: string or object (flow JSON)
+
+Plain update: send fields directly in JSON body.","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Record updated successfully"",
+  ""data"": { ""id"": 1, ""institute_id"": 1, ""terminal_id"": 1, ""value"": ""{\""flowId\"":\""checkout\"",\""steps\"":[],\""transitions\"":{}}"" }
+}","[Codes: 400, 401, 403, 404]
+404: { ""status"": false, ""message"": ""Record not found"" }
+404: { ""status"": false, ""message"": ""CRUD is not enabled for table 'xyz'"" }
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }"
+"125","CRUD — Flow Config","DELETE","/api/v1/crud/flowconfig/:id","Yes — Bearer","[Path]
+id: number or comma-separated ids e.g. ""1,2,3""","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Record deleted successfully"",
+  ""data"": {}
+}","[Codes: 400, 401, 403]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }"
+"126","CRUD — Terminal","GET","/api/v1/crud/terminal","Yes — Bearer","[Path]
+table path: terminal (registry: terminal)","institute_id: number (required for non-superadmin)
+page, limit (1-100), search, sort_by, sort_order","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Terminals retrieved successfully"",
+  ""count"": 2,
+  ""data"": [{ ""id"": 1, ""institute_id"": 1, ""name"": ""Counter-1"" }]
+}","[Codes: 400, 401, 403]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }"
+"127","CRUD — Terminal","GET","/api/v1/crud/terminal/:id","Yes — Bearer","[Path]
+id: number (required)","institute_id (if scoped)","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Terminals retrieved successfully"",
+  ""data"": { ""id"": 1, ""institute_id"": 1, ""name"": ""Counter-1"" }
+}","[Codes: 400, 401, 403, 404]
+404: { ""status"": false, ""message"": ""Record not found"" }
+404: { ""status"": false, ""message"": ""CRUD is not enabled for table 'xyz'"" }"
+"128","CRUD — Terminal","POST","/api/v1/crud/terminal","Yes — Bearer","[Body]
+{ ""institute_id"": 1, ""name"": ""Counter-1"", ""status"": true }
+
+[Path]
+table: terminal
+
+[Field types]
+institute_id: number (required)
+name: string (required, unique per institute)
+status: boolean (optional, default true)","—","[HTTP 201]
+{
+  ""success"": true,
+  ""message"": ""Record created successfully""
+}","[Codes: 400, 401, 403, 409]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }
+409: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }"
+"129","CRUD — Terminal","PUT","/api/v1/crud/terminal/:id","Yes — Bearer","[Body]
+{ ""institute_id"": 1, ""name"": ""Counter-1"", ""status"": true }
+
+[Path]
+id: number
+
+[Field types]
+institute_id: number (required)
+name: string (required, unique per institute)
+status: boolean (optional, default true)
+
+Plain update: send fields directly in JSON body.","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Record updated successfully"",
+  ""data"": { ""id"": 1, ""institute_id"": 1, ""name"": ""Counter-1"" }
+}","[Codes: 400, 401, 403, 404]
+404: { ""status"": false, ""message"": ""Record not found"" }
+404: { ""status"": false, ""message"": ""CRUD is not enabled for table 'xyz'"" }
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }"
+"130","CRUD — Terminal","DELETE","/api/v1/crud/terminal/:id","Yes — Bearer","[Path]
+id: number or comma-separated ids e.g. ""1,2,3""","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Record deleted successfully"",
+  ""data"": {}
+}","[Codes: 400, 401, 403]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }"
+"131","CRUD — Transaction","GET","/api/v1/crud/transaction","Yes — Bearer","[Path]
+table path: transaction (registry: transaction)
+URL alias: /crud/transactions","institute_id: number (required for non-superadmin)
+page, limit (1-100), search, sort_by, sort_order","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Transaction retrieved successfully"",
+  ""count"": 2,
+  ""data"": [{
+  ""id"": 1001, ""institute_id"": 1, ""terminal_id"": 1, ""type"": ""issue"",
+  ""cardid"": ""PAT001"", ""bookid"": ""BK001"", ""title"": ""Sample Book"",
+  ""duedate"": ""2026-06-01T00:00:00.000Z"", ""fine"": 0,
+  ""status"": ""issue"", ""remarks"": """"
+}]
+}","[Codes: 400, 401, 403]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }"
+"132","CRUD — Transaction","GET","/api/v1/crud/transaction/:id","Yes — Bearer","[Path]
+id: number (required)","institute_id (if scoped)","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Terminals retrieved successfully"",
+  ""data"": { ""id"": 1001, ""institute_id"": 1, ""terminal_id"": 1, ""type"": ""issue"", ""cardid"": ""PAT001"", ""bookid"": ""BK001"", ""title"": ""Sample Book"", ""status"": ""issue"", ""fine"": 0 }
+}","[Codes: 400, 401, 403, 404]
+404: { ""status"": false, ""message"": ""Record not found"" }
+404: { ""status"": false, ""message"": ""CRUD is not enabled for table 'xyz'"" }"
+"133","CRUD — Transaction","POST","/api/v1/crud/transaction","Yes — Bearer","[Body]
+{
+  ""institute_id"": 1,
+  ""terminal_id"": 1,
+  ""type"": ""issue"",
+  ""cardid"": ""PAT001"",
+  ""bookid"": ""BK001"",
+  ""title"": ""Sample Book"",
+  ""status"": ""issue"",
+  ""duedate"": ""2026-06-01"",
+  ""fine"": 0,
+  ""remarks"": """"
+}
+
+[Path]
+table: transaction
+URL alias: /crud/transactions
+
+[Field types]
+institute_id, type, cardid, bookid, title, status: required
+status enum: issue | return | renew | fail
+duedate: date (optional)
+fine: number","—","[HTTP 201]
+{
+  ""success"": true,
+  ""message"": ""Record created successfully""
+}","[Codes: 400, 401, 403, 409]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }
+409: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }"
+"134","CRUD — Transaction","PUT","/api/v1/crud/transaction/:id","Yes — Bearer","[Body]
+{
+  ""institute_id"": 1,
+  ""terminal_id"": 1,
+  ""type"": ""issue"",
+  ""cardid"": ""PAT001"",
+  ""bookid"": ""BK001"",
+  ""title"": ""Sample Book"",
+  ""status"": ""issue"",
+  ""duedate"": ""2026-06-01"",
+  ""fine"": 0,
+  ""remarks"": """"
+}
+
+[Path]
+id: number
+
+[Field types]
+institute_id, type, cardid, bookid, title, status: required
+status enum: issue | return | renew | fail
+duedate: date (optional)
+fine: number
+
+Plain update: send fields directly in JSON body.","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Record updated successfully"",
+  ""data"": { ""id"": 1001, ""institute_id"": 1, ""terminal_id"": 1, ""type"": ""issue"", ""cardid"": ""PAT001"", ""bookid"": ""BK001"", ""title"": ""Sample Book"", ""status"": ""issue"", ""fine"": 0 }
+}","[Codes: 400, 401, 403, 404]
+404: { ""status"": false, ""message"": ""Record not found"" }
+404: { ""status"": false, ""message"": ""CRUD is not enabled for table 'xyz'"" }
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }"
+"135","CRUD — Transaction","DELETE","/api/v1/crud/transaction/:id","Yes — Bearer","[Path]
+id: number or comma-separated ids e.g. ""1,2,3""","—","[HTTP 200]
+{
+  ""status"": true,
+  ""message"": ""Record deleted successfully"",
+  ""data"": {}
+}","[Codes: 400, 401, 403]
+400: { ""status"": false, ""message"": ""<field> is mandatory"" }
+400: { ""status"": false, ""message"": ""Invalid sort_by 'column'"" }
+409: { ""status"": false, ""message"": ""username already exists"" }
+401: { ""status"": false, ""message"": ""Missing or invalid authorization header"" }
+403: { ""status"": false, ""message"": ""Feature permission not assigned to role"" }"

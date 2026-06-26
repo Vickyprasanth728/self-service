@@ -1,0 +1,223 @@
+{
+  "info": {
+    "_postman_id": "a5f5a8e3-7d9a-4f79-8bd0-f9f0b9ef0001",
+    "name": "ICS NCIP Runtime",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Postman collection for ICS NCIP runtime APIs. Use the Login request first, then run the NCIP runtime requests."
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json && json.accessToken) {",
+                  "  pm.environment.set('token', json.accessToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Gets access token for runtime NCIP requests."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "NCIP Runtime",
+      "item": [
+        {
+          "name": "Lookup User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": \"{{uid}}\",\n  \"itemid\": \"{{lookupItemId}}\",\n  \"insid\": \"{{insid}}\",\n  \"terminalAutoId\": {{terminalAutoId}}\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/runtime/lookupuser",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "runtime",
+                "lookupuser"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Lookup Item Title",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemid\": [\"{{itemId1}}\", \"{{itemId2}}\"],\n  \"insid\": \"{{insid}}\",\n  \"terminalAutoId\": {{terminalAutoId}}\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/runtime/lookupitemtitle",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "runtime",
+                "lookupitemtitle"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Checkout Item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patronid\": \"{{patronId}}\",\n  \"itemid\": [\"{{itemId1}}\", \"{{itemId2}}\"],\n  \"insid\": \"{{insid}}\",\n  \"terminalAutoId\": {{terminalAutoId}}\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/runtime/checkoutitem",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "runtime",
+                "checkoutitem"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Checkin Item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemid\": [\"{{itemId1}}\", \"{{itemId2}}\"],\n  \"insid\": \"{{insid}}\",\n  \"terminalAutoId\": {{terminalAutoId}}\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/runtime/checkinitem",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "runtime",
+                "checkinitem"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Renew Item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patronid\": \"{{patronId}}\",\n  \"itemid\": [\"{{itemId1}}\"],\n  \"insid\": \"{{insid}}\",\n  \"terminalAutoId\": {{terminalAutoId}}\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/runtime/renewitem",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "runtime",
+                "renewitem"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5014/api/v1"
+    }
+  ]
+}

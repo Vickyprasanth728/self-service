@@ -1,0 +1,12 @@
+{
+  "enabled": true,
+  "autoConnect": true,
+  "readers": [
+    {
+      "id": "card-wedge-1",
+      "type": "WEDGE",
+      "enabled": true,
+      "transport": "WEDGE"
+    }
+  ]
+}

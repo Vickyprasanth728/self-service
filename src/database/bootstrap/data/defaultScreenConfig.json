@@ -1,0 +1,720 @@
+[
+  {
+    "screenId": "card",
+    "inputPolicy": {
+      "allowManualSubmit": true,
+      "allowExternalTrigger": true
+    },
+    "components": [
+      {
+        "id": "label1",
+        "type": "label",
+        "text": "Please place your card",
+        "visible": true,
+        "position": {
+          "xs": {
+            "top": "18%",
+            "left": "50%"
+          },
+          "sm": {
+            "top": "18%",
+            "left": "50%"
+          },
+          "md": {
+            "top": "20%",
+            "left": "50%"
+          },
+          "lg": {
+            "top": "20%",
+            "left": "50%"
+          },
+          "xl": {
+            "top": "22%",
+            "left": "50%"
+          },
+          "xxl": {
+            "top": "22%",
+            "left": "50%"
+          }
+        },
+        "style": {
+          "position": "absolute",
+          "transform": "translate(-50%, -100%)",
+          "fontSize": "clamp(20px, 2.4vmin, 30px)",
+          "fontWeight": "600",
+          "textAlign": "center",
+          "color": "#3b3b3b"
+        }
+      },
+      {
+        "id": "lookup_user",
+        "type": "input",
+        "text": "Please place your card",
+        "visible": true,
+        "position": {
+          "xs": {
+            "top": "26%",
+            "left": "50%"
+          },
+          "sm": {
+            "top": "28%",
+            "left": "50%"
+          },
+          "md": {
+            "top": "30%",
+            "left": "50%"
+          },
+          "lg": {
+            "top": "32%",
+            "left": "50%"
+          },
+          "xl": {
+            "top": "34%",
+            "left": "50%"
+          },
+          "xxl": {
+            "top": "36%",
+            "left": "50%"
+          }
+        },
+        "style": {
+          "position": "absolute",
+          "transform": "translate(-50%, -50%)",
+          "width": "clamp(250px,30vw,450px)",
+          "padding": "12px 15px",
+          "fontSize": "clamp(16px, 1.8vmin, 20px)",
+          "borderRadius": "4px",
+          "border": "1px solid #006A91",
+          "outline": "none",
+          "backgroundColor": "#ffffff"
+        }
+      },
+      {
+        "id": "rfid_reader_img",
+        "type": "image",
+        "src": "/images/rfidreadergif.png",
+        "alt": "RFID Reader",
+        "visible": false,
+        "position": {
+          "md": {
+            "top": "40%",
+            "left": "5%"
+          }
+        },
+        "style": {
+          "position": "absolute",
+          "width": "clamp(200px, 25vw, 350px)",
+          "opacity": 0.9
+        }
+      }
+    ]
+  },
+  {
+    "screenId": "scan",
+    "inputPolicy": {
+      "allowManualSubmit": true,
+      "allowExternalTrigger": true
+    },
+    "components": [
+      {
+        "id": "welcomelabel",
+        "type": "label",
+        "text": "Welcome {{name}},",
+        "visible": true,
+        "position": {
+          "xs": {
+            "top": "10%",
+            "left": "5%"
+          },
+          "sm": {
+            "top": "12%",
+            "left": "5%"
+          },
+          "md": {
+            "top": "15%",
+            "left": "4%"
+          },
+          "lg": {
+            "top": "16%",
+            "left": "4%"
+          },
+          "xl": {
+            "top": "17%",
+            "left": "4%"
+          },
+          "xxl": {
+            "top": "18%",
+            "left": "4%"
+          }
+        },
+        "style": {
+          "position": "absolute",
+          "fontSize": "clamp(20px, 2.3vmin, 28px)",
+          "fontWeight": 600,
+          "lineHeight": "1.4",
+          "color": "#1e9ac7"
+        }
+      },
+      {
+        "id": "booklabel",
+        "type": "label",
+        "text": "Please place your book here :",
+        "visible": true,
+        "position": {
+          "xs": {
+            "top": "16%",
+            "left": "5%"
+          },
+          "sm": {
+            "top": "18%",
+            "left": "5%"
+          },
+          "md": {
+            "top": "21%",
+            "left": "4%"
+          },
+          "lg": {
+            "top": "22%",
+            "left": "4%"
+          },
+          "xl": {
+            "top": "23%",
+            "left": "4%"
+          },
+          "xxl": {
+            "top": "24%",
+            "left": "4%"
+          }
+        },
+        "style": {
+          "position": "absolute",
+          "fontSize": "clamp(18px, 2vmin, 24px)",
+          "fontWeight": 500,
+          "lineHeight": "1.4"
+        }
+      },
+      {
+        "id": "scannedBooks",
+        "type": "input",
+        "text": "Enter book no",
+        "visible": true,
+        "position": {
+          "xs": {
+            "top": "21%",
+            "left": "6%"
+          },
+          "sm": {
+            "top": "18%",
+            "left": "52%"
+          },
+          "md": {
+            "top": "21%",
+            "left": "42%"
+          },
+          "lg": {
+            "top": "22%",
+            "left": "45%"
+          },
+          "xl": {
+            "top": "23%",
+            "left": "48%"
+          },
+          "xxl": {
+            "top": "24%",
+            "left": "50%"
+          }
+        },
+        "style": {
+          "position": "absolute",
+          "fontFamily": "Arial",
+          "fontSize": "clamp(16px, 1.8vmin, 20px)",
+          "fontWeight": "200",
+          "color": "#1a1a1a"
+        }
+      },
+      {
+        "id": "table",
+        "type": "table",
+        "visible": true,
+        "position": {
+          "xs": {
+            "top": "28%",
+            "left": "3%"
+          },
+          "sm": {
+            "top": "29%",
+            "left": "3%"
+          },
+          "md": {
+            "top": "30%",
+            "left": "4%"
+          },
+          "lg": {
+            "top": "30%",
+            "left": "4%"
+          },
+          "xl": {
+            "top": "30%",
+            "left": "4%"
+          },
+          "xxl": {
+            "top": "30%",
+            "left": "4%"
+          }
+        },
+        "style": {
+          "position": "absolute",
+          "width": "92%",
+          "fontSize": "clamp(14px, 1.6vmin, 18px)"
+        },
+        "tableStyle": {
+          "width": "100%",
+          "borderCollapse": "collapse"
+        },
+        "headerStyle": {
+          "borderBottom": "1px solid #3B3A3A",
+          "padding": "10px",
+          "fontSize": "clamp(15px, 1.7vmin, 19px)"
+        },
+        "rowStyle": {
+          "borderBottom": "1px solid #3B3A3A"
+        }
+      },
+      {
+        "id": "inaccountLabel",
+        "type": "label",
+        "text": "In account : {{loaneditemscount}} ",
+        "default": {
+          "loaneditemscount": 0
+        },
+        "visible": true,
+        "position": {
+          "xs": {
+            "bottom": "12%",
+            "left": "5%"
+          },
+          "sm": {
+            "bottom": "11%",
+            "left": "5%"
+          },
+          "md": {
+            "bottom": "10%",
+            "left": "4%"
+          },
+          "lg": {
+            "bottom": "9%",
+            "left": "4%"
+          },
+          "xl": {
+            "bottom": "8%",
+            "left": "4%"
+          },
+          "xxl": {
+            "bottom": "8%",
+            "left": "4%"
+          }
+        },
+        "style": {
+          "position": "absolute",
+          "fontSize": "clamp(16px, 1.8vmin, 22px)",
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "label1",
+        "type": "label",
+        "text": "Scanned Items : {{label1}} ",
+        "default": {
+          "label1": 0
+        },
+        "visible": true,
+        "position": {
+          "xs": {
+            "bottom": "12%",
+            "right": "5%"
+          },
+          "sm": {
+            "bottom": "11%",
+            "right": "5%"
+          },
+          "md": {
+            "bottom": "10%",
+            "right": "4%"
+          },
+          "lg": {
+            "bottom": "9%",
+            "right": "4%"
+          },
+          "xl": {
+            "bottom": "10%",
+            "right": "4%"
+          },
+          "xxl": {
+            "bottom": "8%",
+            "right": "4%"
+          }
+        },
+        "style": {
+          "position": "absolute",
+          "fontSize": "clamp(16px, 1.8vmin, 22px)",
+          "fontWeight": 500
+        }
+      },
+      {
+        "id": "button_cancel",
+        "type": "button",
+        "text": "Back",
+        "visible": true,
+        "position": {
+          "xs": {
+            "bottom": "4%",
+            "right": "150px"
+          },
+          "sm": {
+            "bottom": "4%",
+            "right": "150px"
+          },
+          "md": {
+            "bottom": "1%",
+            "right": "180px"
+          },
+          "lg": {
+            "bottom": "1%",
+            "right": "200px"
+          },
+          "xl": {
+            "bottom": "1%",
+            "right": "220px"
+          },
+          "xxl": {
+            "bottom": "1%",
+            "right": "240px"
+          }
+        },
+        "style": {
+          "position": "absolute",
+          "width": "clamp(100px,8vw,140px)",
+          "padding": "10px",
+          "border": "1px solid #2B8DB5",
+          "background": "#f2f2f2",
+          "borderRadius": "8px",
+          "fontSize": "clamp(14px, 1.5vmin, 16px)"
+        }
+      },
+      {
+        "id": "Confirm_issue",
+        "type": "button",
+        "text": "Confirm",
+        "visible": true,
+        "position": {
+          "xs": {
+            "bottom": "4%",
+            "right": "5%"
+          },
+          "sm": {
+            "bottom": "4%",
+            "right": "5%"
+          },
+          "md": {
+            "bottom": "1%",
+            "right": "4%"
+          },
+          "lg": {
+            "bottom": "1%",
+            "right": "4%"
+          },
+          "xl": {
+            "bottom": "1%",
+            "right": "4%"
+          },
+          "xxl": {
+            "bottom": "1%",
+            "right": "4%"
+          }
+        },
+        "style": {
+          "position": "absolute",
+          "width": "clamp(120px,9vw,160px)",
+          "padding": "10px",
+          "border": "none",
+          "backgroundColor": "#2B8DB5",
+          "color": "#fff",
+          "borderRadius": "8px",
+          "fontSize": "clamp(14px, 1.5vmin, 16px)"
+        }
+      }
+    ],
+    "extension": {
+      "overrideComponent": {
+        "issue_table": {
+          "id": "table",
+          "tableID": "issue_table",
+          "style": {},
+          "headerStyle": {},
+          "rowStyle": {},
+          "addColumns": [],
+          "removeColumns": [],
+          "modifyColumns": {}
+        },
+        "return_table": {
+          "id": "table",
+          "tableID": "return_table",
+          "style": {},
+          "headerStyle": {},
+          "rowStyle": {},
+          "addColumns": [],
+          "removeColumns": [],
+          "modifyColumns": {}
+        },
+        "renew_table": {
+          "id": "table",
+          "tableID": "renew_table",
+          "style": {},
+          "headerStyle": {},
+          "rowStyle": {},
+          "addColumns": [],
+          "removeColumns": [],
+          "modifyColumns": {}
+        },
+        "account_table": {
+          "id": "table",
+          "tableID": "account_table",
+          "style": {},
+          "headerStyle": {},
+          "rowStyle": {},
+          "addColumns": [],
+          "removeColumns": [],
+          "modifyColumns": {
+            "Status": {
+              "style": {
+                "padding": "4px 16px",
+                "borderRadius": "20px",
+                "minWidth": "80px",
+                "fontWeight": "600",
+                "fontSize": "0.85em",
+                "textAlign": "center",
+                "display": "inline-block",
+                "color": "#e6e3e3"
+              },
+              "valueStyles": {
+                "true": {
+                  "backgroundColor": "#86b478"
+                },
+                "false": {
+                  "backgroundColor": "#fafafa"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "screenId": "result",
+    "inputPolicy": {
+      "allowManualSubmit": true,
+      "allowExternalTrigger": true
+    },
+    "components": [
+      {
+        "id": "label1",
+        "type": "label",
+        "text": "Welcome {{name}},",
+        "visible": true,
+        "position": {
+          "md": {
+            "top": "15%",
+            "left": "4%"
+          }
+        },
+        "style": {
+          "position": "absolute",
+          "fontSize": "clamp(18px,2vw,26px)",
+          "fontWeight": 600,
+          "lineHeight": "1.4",
+          "color": "#1e9ac7"
+        }
+      },
+      {
+        "id": "label",
+        "type": "label",
+        "text": "Patron {{flowId}} details",
+        "visible": true,
+        "position": {
+          "md": {
+            "top": "21%",
+            "left": "4%"
+          }
+        },
+        "style": {
+          "position": "absolute",
+          "fontSize": "clamp(18px,2vw,26px)",
+          "fontWeight": 600,
+          "lineHeight": "1.4"
+        }
+      },
+      {
+        "id": "table",
+        "type": "table",
+        "visible": true,
+        "position": {
+          "md": {
+            "top": "28%",
+            "left": "4%"
+          }
+        },
+        "style": {
+          "position": "absolute",
+          "width": "92%",
+          "fontSize": "clamp(14px, 1.6vmin, 18px)"
+        },
+        "tableStyle": {
+          "width": "100%",
+          "borderCollapse": "collapse"
+        },
+        "headerStyle": {
+          "borderBottom": "1px solid #3B3A3A",
+          "padding": "10px",
+          "fontSize": "clamp(15px, 1.7vmin, 19px)"
+        },
+        "rowStyle": {
+          "borderBottom": "1px solid #3B3A3A"
+        }
+      },
+      {
+        "id": "button_exit",
+        "type": "button",
+        "text": "Exit",
+        "visible": true,
+        "position": {
+          "md": {
+            "top": "",
+            "left": ""
+          }
+        },
+        "style": {
+          "position": "absolute",
+          "bottom": "5%",
+          "right": "4%",
+          "width": "clamp(120px,9vw,160px)",
+          "padding": "12px",
+          "border": "none",
+          "background": "#1E9AC7",
+          "color": "#fff",
+          "borderRadius": "8px",
+          "fontSize": "clamp(14px,1vw,16px)"
+        }
+      },
+      {
+        "id": "fineLabel",
+        "type": "label",
+        "text": "Fine to be Paid",
+        "visible": false,
+        "position": {
+          "md": {
+            "bottom": "8%",
+            "left": "4%"
+          }
+        },
+        "style": {
+          "position": "absolute",
+          "fontSize": "clamp(16px,1.8vw,22px)",
+          "fontWeight": "600",
+          "color": "#3b3b3b"
+        }
+      },
+      {
+        "id": "fineValue",
+        "type": "input",
+        "text": "Rs. {{fine}}",
+        "visible": false,
+        "readOnly": true,
+        "position": {
+          "md": {
+            "bottom": "8%",
+            "left": "18%"
+          }
+        },
+        "style": {
+          "position": "absolute",
+          "fontSize": "clamp(14px,1.5vw,18px)",
+          "fontWeight": "500",
+          "color": "#3b3b3b",
+          "border": "1px solid #ccc",
+          "borderRadius": "6px",
+          "padding": "6px 16px",
+          "backgroundColor": "#ffffff",
+          "minWidth": "100px",
+          "textAlign": "center"
+        }
+      },
+      {
+        "id": "patronImage",
+        "type": "image",
+        "src": "{{photo}}",
+        "alt": "Patron Photo",
+        "visible": false,
+        "position": {
+          "md": {
+            "top": "10%",
+            "right": "4%"
+          }
+        },
+        "style": {
+          "position": "absolute",
+          "width": "clamp(80px,8vw,120px)",
+          "height": "clamp(80px,8vw,120px)",
+          "objectFit": "cover",
+          "borderRadius": "8px",
+          "border": "1px solid #e0e0e0",
+          "boxShadow": "0 2px 8px rgba(0,0,0,0.12)"
+        }
+      }
+    ],
+    "extension": {
+      "overrideComponent": {
+        "issuedListTable": {
+          "id": "table",
+          "tableID": "issuedListTable",
+          "style": {},
+          "headerStyle": {},
+          "rowStyle": {}
+        },
+        "returnListTable": {
+          "id": "table",
+          "tableID": "returnListTable",
+          "style": {},
+          "headerStyle": {},
+          "rowStyle": {}
+        },
+        "renewListTable": {
+          "id": "table",
+          "tableID": "return_success_table",
+          "style": {},
+          "headerStyle": {},
+          "rowStyle": {}
+        },
+        "accountDetailsTable": {
+          "id": "table",
+          "tableID": "accountDetailsTable",
+          "style": {},
+          "headerStyle": {},
+          "rowStyle": {}
+        },
+        "fineLabel_account": {
+          "id": "fineLabel",
+          "visible": true
+        },
+        "fineValue_account": {
+          "id": "fineValue",
+          "visible": true
+        },
+        "patronImage_account": {
+          "id": "patronImage",
+          "visible": false
+        }
+      }
+    }
+  }
+]

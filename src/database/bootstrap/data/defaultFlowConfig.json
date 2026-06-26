@@ -1,0 +1,94 @@
+[
+  {
+    "flowId": "issue",
+    "steps": [
+      {
+        "screenId": "card",
+        "transitions": {
+          "SUBMIT_SUCCESS": "scan"
+        }
+      },
+      {
+        "screenId": "scan",
+        "overrideComponent": ["issue_table"],
+        "transitions": {
+          "SUBMIT_SUCCESS": "result"
+        }
+      },
+      {
+        "screenId": "result",
+        "overrideComponent": ["issuedListTable"],
+        "transitions": {
+          "SUBMIT_SUCCESS": "card"
+        }
+      }
+    ]
+  },
+  {
+    "flowId": "return",
+    "steps": [
+      {
+        "screenId": "scan",
+        "overrideComponent": ["return_table"],
+        "transitions": {
+          "SUBMIT_SUCCESS": "result"
+        }
+      },
+      {
+        "screenId": "result",
+        "overrideComponent": ["returnListTable"],
+        "transitions": {
+          "SUBMIT_SUCCESS": "card"
+        }
+      }
+    ]
+  },
+  {
+    "flowId": "renew",
+    "steps": [
+      {
+        "screenId": "card",
+        "transitions": {
+          "SUBMIT_SUCCESS": "scan"
+        }
+      },
+      {
+        "screenId": "scan",
+        "overrideComponent": ["renew_table"],
+        "transitions": {
+          "SUBMIT_SUCCESS": "result"
+        }
+      },
+      {
+        "screenId": "result",
+        "overrideComponent": ["renewListTable"],
+        "transitions": {
+          "SUBMIT_SUCCESS": "card"
+        }
+      }
+    ]
+  },
+  {
+    "flowId": "accounts",
+    "steps": [
+      {
+        "screenId": "card",
+        "transitions": {
+          "SUBMIT_SUCCESS": "result"
+        }
+      },
+      {
+        "screenId": "result",
+        "overrideComponent": [
+          "accountDetailsTable",
+          "fineLabel_account",
+          "fineValue_account",
+          "patronImage_account"
+        ],
+        "transitions": {
+          "SUBMIT_SUCCESS": "card"
+        }
+      }
+    ]
+  }
+]

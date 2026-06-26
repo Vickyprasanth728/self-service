@@ -1,0 +1,27 @@
+<NCIPMessage xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://www.niso.org/2008/ncip" version="http://www.niso.org/schemas/ncip/v2_02/ncip_v2_02.xsd">
+<LookupUser>
+<InitiationHeader>
+<FromSystemId Scheme="{{fromSystemScheme}}">{{fromSystemId}}</FromSystemId>
+<FromAgencyId>
+<AgencyId Scheme="{{fromAgencyScheme}}">{{fromAgencyId}}</AgencyId>
+</FromAgencyId>
+<ToSystemId Scheme="{{toSystemScheme}}">{{toSystemId}}</ToSystemId>
+<ToAgencyId>
+<AgencyId Scheme="{{toAgencyScheme}}">{{toAgencyId}}</AgencyId>
+</ToAgencyId>
+</InitiationHeader>
+{{#loanedItemsDesired}}
+<LoanedItemsDesired/>
+{{/loanedItemsDesired}}
+{{#userFiscalAccountDesired}}
+<UserFiscalAccountDesired/>
+{{/userFiscalAccountDesired}}
+<UserId>
+<AgencyId Scheme="{{userAgencyScheme}}">{{institutionId}}</AgencyId>
+<UserIdentifierValue>{{userId}}</UserIdentifierValue>
+</UserId>
+{{#userElementTypes}}
+<UserElementType Scheme="{{scheme}}">{{value}}</UserElementType>
+{{/userElementTypes}}
+</LookupUser>
+</NCIPMessage>

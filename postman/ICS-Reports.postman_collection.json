@@ -1,0 +1,519 @@
+{
+  "info": {
+    "_postman_id": "a1c2e3f4-5b6d-7081-92a3-b4c5d6e7f809",
+    "name": "ICS Backend — Reports (Issue / Return / Renew / Overdue)",
+    "description": "**Base path:** `{{baseUrl}}` (= `http://localhost:5014/api/v1` by default).\n\n1. Run **Authentication → Login** first (saves `accessToken`).\n2. Run **Setup → List reports & capture IDs** (fills `reportIssueId`, `reportReturnId`, `reportRenewId`, `reportOverdueId`).\n3. Run **Setup → Cache filter IDs from Issue report** once (sets `filterInstituteId`, `filterTerminalId` for dropdown calls).\n\n**Permissions:** user must have feature **Reports** with **VIEW** (and **CREATE/UPDATE/DELETE** for Admin folder). Seed: `npm run db:seed:reports-permissions`\n\n**Note:** Overdue report uses `asOfDate`, or omit it and send `toDate` as the cutoff.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5014/api/v1" },
+    { "key": "username", "value": "superadmin" },
+    { "key": "password", "value": "1234" },
+    { "key": "accessToken", "value": "" },
+    { "key": "instituteId", "value": "1" },
+    { "key": "reportIssueId", "value": "1" },
+    { "key": "reportReturnId", "value": "2" },
+    { "key": "reportRenewId", "value": "3" },
+    { "key": "reportOverdueId", "value": "4" },
+    { "key": "dateFrom", "value": "2026-05-01" },
+    { "key": "dateTo", "value": "2026-05-15" },
+    { "key": "asOfDate", "value": "2026-05-15" },
+    { "key": "filterInstituteId", "value": "" },
+    { "key": "filterTerminalId", "value": "" },
+    { "key": "cardidSample", "value": "" },
+    { "key": "bookidSample", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Login (save token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "try {",
+                  "    const json = pm.response.json();",
+                  "    if (json.accessToken) {",
+                  "        pm.collectionVariables.set('accessToken', json.accessToken);",
+                  "        pm.test('Token saved', () => pm.expect(json.accessToken).to.be.ok);",
+                  "    } else {",
+                  "        pm.test('Login failed — set username/password vars', () => pm.expect.fail(json.message || 'no accessToken'));",
+                  "    }",
+                  "} catch (e) {",
+                  "    pm.test('Response is JSON', () => pm.expect.fail(e.message));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Creates JWT. Overrides collection Bearer until token is saved."
+          }
+        },
+        {
+          "name": "Health — isrunning (no auth)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/isrunning"
+          }
+        },
+        {
+          "name": "NEGATIVE — Execute without token (expect 401)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('401', () => pm.response.to.have.status(401));"], "type": "text/javascript" }}],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"filters\": {\n    \"instituteId\": {{instituteId}},\n    \"fromDate\": \"{{dateFrom}}\",\n    \"toDate\": \"{{dateTo}}\"\n  }\n}"
+            },
+            "url": "{{baseUrl}}/reports/{{reportIssueId}}/execute"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Setup",
+      "item": [
+        {
+          "name": "List reports & capture IDs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('success', () => pm.expect(json.status).to.be.true);",
+                  "const items = json.data?.items || [];",
+                  "items.forEach((r) => {",
+                  "    const id = String(r.id);",
+                  "    if (r.report_code === 'issue') pm.collectionVariables.set('reportIssueId', id);",
+                  "    if (r.report_code === 'return') pm.collectionVariables.set('reportReturnId', id);",
+                  "    if (r.report_code === 'renew') pm.collectionVariables.set('reportRenewId', id);",
+                  "    if (r.report_code === 'overdue') pm.collectionVariables.set('reportOverdueId', id);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reports"
+          }
+        },
+        {
+          "name": "Get Issue report — cache filter row IDs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "const filters = json.data?.filters || [];",
+                  "const byPh = (n) => filters.find((f) => f.placeholder_name === n);",
+                  "const inst = byPh('instituteId');",
+                  "const term = byPh('terminalId');",
+                  "if (inst) pm.collectionVariables.set('filterInstituteId', String(inst.id));",
+                  "if (term) pm.collectionVariables.set('filterTerminalId', String(term.id));",
+                  "pm.test('Institute filter id cached', () => pm.expect(pm.collectionVariables.get('filterInstituteId')).to.be.ok);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reports/{{reportIssueId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Metadata",
+      "item": [
+        {
+          "name": "GET report — Issue",
+          "request": { "method": "GET", "url": "{{baseUrl}}/reports/{{reportIssueId}}" }
+        },
+        {
+          "name": "GET report — Return",
+          "request": { "method": "GET", "url": "{{baseUrl}}/reports/{{reportReturnId}}" }
+        },
+        {
+          "name": "GET report — Renew",
+          "request": { "method": "GET", "url": "{{baseUrl}}/reports/{{reportRenewId}}" }
+        },
+        {
+          "name": "GET report — Overdue",
+          "request": { "method": "GET", "url": "{{baseUrl}}/reports/{{reportOverdueId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Execute — Issue / Return / Renew",
+      "item": [
+        {
+          "name": "Issue — nested filters (full)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));", "pm.test('rows array', () => pm.expect(pm.response.json().data.rows).to.be.an('array'));"], "type": "text/javascript" }}],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"filters\": {\n    \"instituteId\": {{instituteId}},\n    \"fromDate\": \"{{dateFrom}}\",\n    \"toDate\": \"{{dateTo}}\",\n    \"terminalId\": \"\",\n    \"cardid\": \"\",\n    \"bookid\": \"\",\n    \"username\": \"\"\n  },\n  \"pagination\": { \"page\": 1, \"pageSize\": 10 },\n  \"sort\": { \"column\": \"transtime\", \"direction\": \"desc\" }\n}"
+            },
+            "url": "{{baseUrl}}/reports/{{reportIssueId}}/execute"
+          }
+        },
+        {
+          "name": "Issue — flat body (root-level filters)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"instituteId\": {{instituteId}},\n  \"fromDate\": \"{{dateFrom}}\",\n  \"toDate\": \"{{dateTo}}\",\n  \"terminalId\": \"\",\n  \"cardid\": \"\",\n  \"bookid\": \"\",\n  \"username\": \"\",\n  \"pagination\": { \"page\": 1, \"pageSize\": 5 }\n}"
+            },
+            "url": "{{baseUrl}}/reports/{{reportIssueId}}/execute",
+            "description": "Root-level fields are merged into `filters` server-side.\nAlternatively use **`insid`** instead of **`instituteId`**."
+          }
+        },
+        {
+          "name": "Issue — institute alias `insid` only",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"filters\": {\n    \"insid\": {{instituteId}},\n    \"fromDate\": \"{{dateFrom}}\",\n    \"toDate\": \"{{dateTo}}\"\n  }\n}"
+            },
+            "url": "{{baseUrl}}/reports/{{reportIssueId}}/execute"
+          }
+        },
+        {
+          "name": "Issue — pagination page 2",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"filters\": {\n    \"instituteId\": {{instituteId}},\n    \"fromDate\": \"{{dateFrom}}\",\n    \"toDate\": \"{{dateTo}}\"\n  },\n  \"pagination\": { \"page\": 2, \"pageSize\": 2 }\n}"
+            },
+            "url": "{{baseUrl}}/reports/{{reportIssueId}}/execute"
+          }
+        },
+        {
+          "name": "Issue — sort transtime ASC",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"filters\": {\n    \"instituteId\": {{instituteId}},\n    \"fromDate\": \"{{dateFrom}}\",\n    \"toDate\": \"{{dateTo}}\"\n  },\n  \"sort\": { \"column\": \"transtime\", \"direction\": \"asc\" },\n  \"pagination\": { \"page\": 1, \"pageSize\": 5 }\n}"
+            },
+            "url": "{{baseUrl}}/reports/{{reportIssueId}}/execute"
+          }
+        },
+        {
+          "name": "Issue — optional patron + item (+ username if matches)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"filters\": {\n    \"instituteId\": {{instituteId}},\n    \"fromDate\": \"{{dateFrom}}\",\n    \"toDate\": \"{{dateTo}}\",\n    \"terminalId\": \"\",\n    \"cardid\": \"{{cardidSample}}\",\n    \"bookid\": \"{{bookidSample}}\",\n    \"username\": \"\"\n  },\n  \"pagination\": { \"page\": 1, \"pageSize\": 20 }\n}"
+            },
+            "url": "{{baseUrl}}/reports/{{reportIssueId}}/execute",
+            "description": "Set collection vars `cardidSample` / `bookidSample` if you want non-empty LIKE filters."
+          }
+        },
+        {
+          "name": "NEGATIVE — Issue — missing institute (expect 400)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('400', () => pm.response.to.have.status(400));", "pm.test('status false', () => pm.expect(pm.response.json().status).to.be.false);"], "type": "text/javascript" }}],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"filters\": {\n    \"fromDate\": \"{{dateFrom}}\",\n    \"toDate\": \"{{dateTo}}\"\n  }\n}" },
+            "url": "{{baseUrl}}/reports/{{reportIssueId}}/execute"
+          }
+        },
+        {
+          "name": "NEGATIVE — Issue — missing dates (expect 400)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('400', () => pm.response.to.have.status(400));"], "type": "text/javascript" }}],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"filters\": {\n    \"instituteId\": {{instituteId}}\n  }\n}" },
+            "url": "{{baseUrl}}/reports/{{reportIssueId}}/execute"
+          }
+        },
+        {
+          "name": "Return — execute (full)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"filters\": {\n    \"instituteId\": {{instituteId}},\n    \"fromDate\": \"{{dateFrom}}\",\n    \"toDate\": \"{{dateTo}}\",\n    \"terminalId\": \"\",\n    \"cardid\": \"\",\n    \"bookid\": \"\",\n    \"username\": \"\"\n  },\n  \"pagination\": { \"page\": 1, \"pageSize\": 10 }\n}"
+            },
+            "url": "{{baseUrl}}/reports/{{reportReturnId}}/execute"
+          }
+        },
+        {
+          "name": "Return — institute_id alias",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"filters\": {\n    \"institute_id\": {{instituteId}},\n    \"from\": \"{{dateFrom}}\",\n    \"to\": \"{{dateTo}}\"\n  }\n}"
+            },
+            "url": "{{baseUrl}}/reports/{{reportReturnId}}/execute"
+          }
+        },
+        {
+          "name": "Renew — execute (full)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"filters\": {\n    \"instituteId\": {{instituteId}},\n    \"fromDate\": \"{{dateFrom}}\",\n    \"toDate\": \"{{dateTo}}\",\n    \"terminalId\": \"\",\n    \"cardid\": \"\",\n    \"bookid\": \"\",\n    \"username\": \"\"\n  },\n  \"pagination\": { \"page\": 1, \"pageSize\": 10 }\n}"
+            },
+            "url": "{{baseUrl}}/reports/{{reportRenewId}}/execute"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Execute — Overdue",
+      "item": [
+        {
+          "name": "Overdue — explicit asOfDate",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"filters\": {\n    \"instituteId\": {{instituteId}},\n    \"asOfDate\": \"{{asOfDate}}\",\n    \"terminalId\": \"\",\n    \"cardid\": \"\",\n    \"bookid\": \"\"\n  },\n  \"pagination\": { \"page\": 1, \"pageSize\": 10 }\n}"
+            },
+            "url": "{{baseUrl}}/reports/{{reportOverdueId}}/execute"
+          }
+        },
+        {
+          "name": "Overdue — cutoff from toDate (no asOfDate)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"instituteId\": {{instituteId}},\n  \"fromDate\": \"{{dateFrom}}\",\n  \"toDate\": \"{{dateTo}}\",\n  \"pagination\": { \"page\": 1, \"pageSize\": 2 }\n}"
+            },
+            "url": "{{baseUrl}}/reports/{{reportOverdueId}}/execute",
+            "description": "Backend maps `toDate` → `asOfDate` when `asOfDate` omitted."
+          }
+        },
+        {
+          "name": "Overdue — flat + as_of_date alias",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"institute_id\": {{instituteId}},\n  \"as_of_date\": \"{{asOfDate}}\"\n}"
+            },
+            "url": "{{baseUrl}}/reports/{{reportOverdueId}}/execute"
+          }
+        },
+        {
+          "name": "NEGATIVE — Overdue — no cutoff (expect 400)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('400', () => pm.response.to.have.status(400));"], "type": "text/javascript" }}],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"filters\": { \"instituteId\": {{instituteId}} }\n}" },
+            "url": "{{baseUrl}}/reports/{{reportOverdueId}}/execute"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Filter dropdown options",
+      "item": [
+        {
+          "name": "Options — institutes (requires filterInstituteId)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reports/{{reportIssueId}}/filters/{{filterInstituteId}}/options?instituteId={{instituteId}}",
+            "description": "Run **Setup → Get Issue report — cache filter row IDs** first so `filterInstituteId` is set.\nUses `placeholder_name=instituteId` row from `report_filters`."
+          }
+        },
+        {
+          "name": "Options — terminals for institute",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reports/{{reportIssueId}}/filters/{{filterTerminalId}}/options?instituteId={{instituteId}}",
+            "description": "Needs `filterTerminalId` from cache step. Dropdown SQL binds `#instituteId#` → query param instituteId."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Export",
+      "item": [
+        {
+          "name": "Issue — Export Excel",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"format\": \"excel\",\n  \"filters\": {\n    \"instituteId\": {{instituteId}},\n    \"fromDate\": \"{{dateFrom}}\",\n    \"toDate\": \"{{dateTo}}\"\n  }\n}"
+            },
+            "url": "{{baseUrl}}/reports/{{reportIssueId}}/export",
+            "description": "Returns binary `.xlsx` — use Send and Download in Postman."
+          }
+        },
+        {
+          "name": "Issue — Export PDF",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"format\": \"pdf\",\n  \"instituteId\": {{instituteId}},\n  \"fromDate\": \"{{dateFrom}}\",\n  \"toDate\": \"{{dateTo}}\"\n}"
+            },
+            "url": "{{baseUrl}}/reports/{{reportIssueId}}/export",
+            "description": "Flat filters merged server-side."
+          }
+        },
+        {
+          "name": "Overdue — Export Excel",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"format\": \"excel\",\n  \"filters\": {\n    \"instituteId\": {{instituteId}},\n    \"asOfDate\": \"{{asOfDate}}\"\n  }\n}"
+            },
+            "url": "{{baseUrl}}/reports/{{reportOverdueId}}/export"
+          }
+        },
+        {
+          "name": "NEGATIVE — Export — missing format (expect 400)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('400', () => pm.response.to.have.status(400));"], "type": "text/javascript" }}],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"filters\": { \"instituteId\": {{instituteId}}, \"fromDate\": \"{{dateFrom}}\", \"toDate\": \"{{dateTo}}\" }\n}" },
+            "url": "{{baseUrl}}/reports/{{reportIssueId}}/export"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin — Manage reports",
+      "description": "**Requires CREATE / UPDATE / DELETE** on Reports. Superadmin seeded with master perms.\nAvoid running **Delete** on seed ids 1–4 in production.",
+      "item": [
+        {
+          "name": "Create custom report (unique code)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const code = 'custom_' + Date.now();",
+                  "pm.collectionVariables.set('createdReportCode', code);",
+                  "pm.variables.set('_bodyCode', code);"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.status && json.data?.id) pm.collectionVariables.set('createdReportId', String(json.data.id));",
+                  "pm.test('201 or 403', () => pm.expect([201,403,400]).to.include(pm.response.code));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"report_code\": \"custom_{{$timestamp}}\",\n  \"report_name\": \"Postman Smoke Report\",\n  \"sidebar_name\": \"Postman Smoke\",\n  \"description\": \"Minimal SELECT for testing\",\n  \"query_text\": \"SELECT id, institute_id FROM institute WHERE status = 1 AND id = #instituteId# LIMIT 50\",\n  \"is_active\": true,\n  \"allow_pdf\": false,\n  \"allow_excel\": true,\n  \"sort_order\": 999,\n  \"filters\": [\n    {\n      \"label_name\": \"Institute\",\n      \"placeholder_name\": \"instituteId\",\n      \"filter_type\": \"dropdown\",\n      \"is_required\": true,\n      \"display_order\": 1\n    }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/reports"
+          }
+        },
+        {
+          "name": "NEGATIVE — Create — forbidden SQL (expect 400)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('400', () => pm.response.to.have.status(400));"], "type": "text/javascript" }}],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"report_code\": \"evil_delete\",\n  \"report_name\": \"Bad\",\n  \"sidebar_name\": \"Bad\",\n  \"query_text\": \"DELETE FROM institute WHERE id = 1\",\n  \"filters\": []\n}"
+            },
+            "url": "{{baseUrl}}/reports"
+          }
+        },
+        {
+          "name": "Update report (manual id)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Updated via Postman\",\n  \"sort_order\": 998\n}"
+            },
+            "url": "{{baseUrl}}/reports/{{createdReportId}}",
+            "description": "Set collection variable `createdReportId` after Create, or replace with numeric id.\nFails with 403/404 until a valid created id exists."
+          }
+        },
+        {
+          "name": "Delete created report",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 / 403 / 404', () => pm.expect([200,403,404]).to.include(pm.response.code));"], "type": "text/javascript" }}],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/reports/{{createdReportId}}",
+            "description": "Only run after **Create custom report**. Do **not** use seed ids **1–4**."
+          }
+        }
+      ]
+    }
+  ]
+}

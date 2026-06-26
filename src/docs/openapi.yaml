@@ -1,0 +1,378 @@
+openapi: 3.0.3
+info:
+  title: Self Service Backend API
+  version: 1.0.0
+  description: Self Service backend APIs
+servers:
+  - url: /api/v1
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    SuccessResponse:
+      type: object
+      properties:
+        status: { type: boolean, example: true }
+        message: { type: string, example: "" }
+        data: { type: object }
+    FailureResponse:
+      type: object
+      properties:
+        status: { type: boolean, example: false }
+        code: { type: string, example: VALIDATION_ERROR }
+        message: { type: string }
+        errors:
+          type: array
+          items:
+            type: object
+paths:
+  /auth/login:
+    post:
+      summary: Login and issue tokens
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: { type: string, example: superadmin }
+                password: { type: string, example: "1234" }
+      responses:
+        "200":
+          description: Login success
+  /auth/refresh:
+    post:
+      summary: Refresh JWT tokens
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshtoken]
+              properties:
+                refreshtoken: { type: string }
+      responses:
+        "200":
+          description: Token refreshed
+  /auth/logout:
+    post:
+      summary: Logout and revoke refresh token
+      tags: [Auth]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshtoken]
+              properties:
+                refreshtoken: { type: string }
+      responses:
+        "200":
+          description: Logout success
+  /auth/forgot-password:
+    post:
+      summary: Request a password reset email
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, format: email, example: user@example.com }
+      responses:
+        "200":
+          description: Reset email sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "404":
+          description: Email not found
+        "429":
+          description: Too many reset attempts
+  /auth/reset-password:
+    post:
+      summary: Set a new password using a reset token
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, password]
+              properties:
+                token: { type: string, minLength: 32, example: 64-char-hex-token-from-email-link }
+                password: { type: string, minLength: 6, example: "NewPass@123" }
+      responses:
+        "200":
+          description: Password reset successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "400":
+          description: Invalid or expired token
+        "429":
+          description: Too many reset attempts
+  /crud/{table}:
+    get:
+      summary: Generic view API
+      tags: [CRUD]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: table
+          required: true
+          schema: { type: string }
+        - in: query
+          name: page
+          schema: { type: integer, minimum: 1, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 100, default: 10 }
+        - in: query
+          name: search
+          schema: { type: string }
+        - in: query
+          name: sort_by
+          schema: { type: string }
+        - in: query
+          name: sort_order
+          schema: { type: string, enum: [asc, desc] }
+      responses:
+        "200":
+          description: Paginated response
+    post:
+      summary: Generic create API
+      tags: [CRUD]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: table
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "201":
+          description: Created
+  /runtime/lookupuser:
+    post:
+      summary: Runtime lookup user
+      tags: [Runtime]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [itemid, insid]
+              properties:
+                uid: { type: string }
+                itemid: { type: string }
+                insid: { type: integer }
+      responses:
+        "200":
+          description: Patron lookup response
+  /runtime/lookupitemtitle:
+    post:
+      summary: Runtime lookup item title
+      tags: [Runtime]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Item lookup response
+  /runtime/checkoutitem:
+    post:
+      summary: Runtime checkout items
+      tags: [Runtime]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Checkout response
+  /runtime/checkinitem:
+    post:
+      summary: Runtime checkin items
+      tags: [Runtime]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Checkin response
+  /runtime/renewitem:
+    post:
+      summary: Runtime renew items
+      tags: [Runtime]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Renew response
+  /reportslist:
+    get:
+      summary: List all reports (active and inactive)
+      tags: [Reports]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Report list with is_active and created_at
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          items:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                id: { type: integer, example: 1 }
+                                report_code: { type: string, example: issue }
+                                report_name: { type: string, example: Issue Report }
+                                sidebar_name: { type: string, example: Issue Report }
+                                description: { type: string }
+                                sort_order: { type: integer, example: 1 }
+                                allow_pdf: { type: boolean, example: true }
+                                allow_excel: { type: boolean, example: true }
+                                is_active: { type: boolean, example: true }
+                                created_at:
+                                  type: string
+                                  format: date-time
+                                  example: "2026-05-15T02:39:30.000Z"
+  /reports:
+    get:
+      summary: List active reports for sidebar
+      tags: [Reports]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Report list
+    post:
+      summary: Create a dynamic report
+      tags: [Reports]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "201":
+          description: Report created
+  /reports/{id}:
+    get:
+      summary: Get report metadata and filters
+      tags: [Reports]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+        - in: query
+          name: includeQuery
+          required: false
+          schema: { type: boolean, default: false }
+          description: When true, includes query_text on the report object
+      responses:
+        "200":
+          description: Report details
+    put:
+      summary: Update report
+      tags: [Reports]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Report updated
+    delete:
+      summary: Delete report
+      tags: [Reports]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Report deleted
+  /reports/{id}/execute:
+    post:
+      summary: Execute report with filters
+      tags: [Reports]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                filters: { type: object }
+                search:
+                  type: string
+                  description: >
+                    Optional text search across institute_name, patronid, title,
+                    and operator_username (operator username) in the result set.
+                  example: "john"
+                pagination:
+                  type: object
+                  properties:
+                    page: { type: integer, example: 1 }
+                    pageSize: { type: integer, example: 50 }
+      responses:
+        "200":
+          description: Report rows
+  /reports/{id}/export:
+    post:
+      summary: Export report as PDF or Excel
+      tags: [Reports]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [format, filters]
+              properties:
+                format: { type: string, enum: [pdf, excel] }
+                filters: { type: object }
+                search:
+                  type: string
+                  description: Same as execute — filters rows before export
+      responses:
+        "200":
+          description: File download

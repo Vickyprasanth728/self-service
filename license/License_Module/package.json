@@ -1,0 +1,9 @@
+{
+  "name": "2cqrls",
+  "version": "1.0.0",
+  "description": "2CQR License Verification Library",
+  "main": "index.js",
+  "type": "module",
+  "author": "2CQR",
+  "license": "UNLICENSED"
+}

@@ -1,0 +1,16 @@
+{
+  "enabled": true,
+  "autoConnect": true,
+  "readers": [
+    {
+      "id": "hid-card-1",
+      "type": "HID",
+      "enabled": true,
+      "transport": "HID",
+      "hid": {
+        "vendorId": 0,
+        "productId": 0
+      }
+    }
+  ]
+}

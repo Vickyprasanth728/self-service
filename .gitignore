@@ -1,0 +1,10 @@
+node_modules
+/node_modules
+node_modules/
+
+.env
+logs/
+*.log
+uploads/
+!uploads/users/
+!uploads/users/.gitkeep
