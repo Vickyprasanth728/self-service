@@ -226,6 +226,34 @@ export class SipHandler extends ILmsHandler {
     return normalizeBookDetails({ ...parsed, patronCategory }, barcode);
   }
 
+  async enrichCheckoutRenewRow(row, payload) {
+    if (row?.dueDate) {
+      return row;
+    }
+    const itemId = row?.itemId || "";
+    if (!itemId) {
+      return row;
+    }
+    try {
+      const institutionId = String(payload?.insid ?? this.config.institutionId ?? "").trim();
+      const raw = await this.client.send(
+        buildItemInfoMessage({
+          institutionId,
+          itemId,
+          terminalPassword: this.config.password || ""
+        })
+      );
+      const itemInfo = parseItemInfoResponse(raw);
+      return {
+        ...row,
+        title: row.title || itemInfo.title || "",
+        dueDate: itemInfo.dueDate || ""
+      };
+    } catch {
+      return row;
+    }
+  }
+
   async checkout(payload) {
     const rows = [];
     for (const itemId of payload.itemid) {
@@ -237,7 +265,16 @@ export class SipHandler extends ILmsHandler {
           terminalPassword: this.config.password || ""
         })
       );
-      rows.push(parseCheckoutResponse(raw));
+      const parsed = parseCheckoutResponse(raw);
+      rows.push(
+        await this.enrichCheckoutRenewRow(
+          {
+            ...parsed,
+            itemId: parsed.itemId || String(itemId)
+          },
+          payload
+        )
+      );
     }
     return normalizeCheckoutBulk(payload.patronid, rows);
   }
@@ -268,7 +305,16 @@ export class SipHandler extends ILmsHandler {
           terminalPassword: this.config.password || ""
         })
       );
-      rows.push(parseRenewResponse(raw));
+      const parsed = parseRenewResponse(raw);
+      rows.push(
+        await this.enrichCheckoutRenewRow(
+          {
+            ...parsed,
+            itemId: parsed.itemId || String(itemId)
+          },
+          payload
+        )
+      );
     }
     return normalizeRenewBulk(payload.patronid, rows);
   }

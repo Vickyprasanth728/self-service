@@ -26,7 +26,8 @@ export const FEATURES = {
   institutesidebarsettings: "Institutesidebarsettings",
   screenconfig: "Screenconfig",
   viewflowconfig: "Viewflowconfig",
-  viewinstituteerrormap: "Viewinstituteerrormap"
+  viewinstituteerrormap: "Viewinstituteerrormap",
+  tagging: "Tagging"
 };
 
 /** /api/v1/config/* — children of Control Settings */
@@ -169,6 +170,12 @@ export const RUNTIME = {
   dashboard: { feature: FEATURES.dashboard, view: "Viewdashboard" },
   issue: { feature: FEATURES.issue, view: "Viewdashboard" },
   reports: { feature: FEATURES.reports, view: "Report" }
+};
+
+export const TAGGING = {
+  feature: FEATURES.tagging,
+  view: "Viewtagging",
+  write: "Writetagging"
 };
 
 /** Old DB names → canonical control-settings names */

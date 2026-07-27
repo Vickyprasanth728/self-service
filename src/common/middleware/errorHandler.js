@@ -4,6 +4,8 @@ import { AppError } from "../errors/AppError.js";
 import { ERROR_CODES } from "../errors/errorCodes.js";
 import { failureResponse } from "../response/apiResponse.js";
 import { logger } from "../../config/logger.js";
+import { isLicenseError } from "../../modules/license/utils/LicenseError.js";
+import { licenseFailure } from "../../modules/license/utils/licenseResponse.js";
 
 const buildUniqueConstraintResponse = (err) => {
   const fields = Object.keys(err.fields || {});
@@ -27,6 +29,17 @@ const buildUniqueConstraintResponse = (err) => {
 
 export const errorHandler = (err, req, res, next) => {
   void next;
+
+  if (isLicenseError(err)) {
+    logger.warn("License error (global handler)", {
+      path: req.originalUrl,
+      method: req.method,
+      code: err.code,
+      message: err.message
+    });
+    return licenseFailure(res, err);
+  }
+
   if (err instanceof multer.MulterError) {
     const message =
       err.code === "LIMIT_FILE_SIZE"

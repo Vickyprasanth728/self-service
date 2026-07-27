@@ -1,19 +1,22 @@
 import { DEFAULT_NCIP_MESSAGE_SETTINGS } from "./defaultNcipMessageSettings.js";
+import { DEFAULT_EGRANTALAYA_SETTINGS } from "./defaultEgrantalayaSettings.js";
 
 /**
- * Default businesssettings rows for fresh DB setup (fixed ids 1–46).
- * Roots → Settings children → SIP children → NCIP transport → NCIP message keys.
+ * Default businesssettings rows for fresh DB setup (fixed ids 1–57).
+ * Roots → Settings children → SIP children → NCIP transport → NCIP message keys → EGRANTALAYA.
  */
 export const SETTINGS_ROOT = "Settings";
 export const SIP_GROUP = "SIP";
 export const NCIP_GROUP = "NCIP";
+export const EGRANTALAYA_GROUP = "EGRANTALAYA";
 
-/** Ids inserted in dependency order for bulk batches (roots → Settings children → SIP children → NCIP children). */
+/** Ids inserted in dependency order for bulk batches (roots → Settings children → SIP children → NCIP children → EGRANTALAYA). */
 export const FIXED_BUSINESS_SETTINGS_INSERT_BATCHES = [
   [
     { id: 1, name: "Settings", value: "Settings", data_type: "string", options: null, parent_id: null },
     { id: 6, name: "SIP", value: "", data_type: "string", options: null, parent_id: null },
-    { id: 14, name: "NCIP", value: "", data_type: "string", options: null, parent_id: null }
+    { id: 14, name: "NCIP", value: "", data_type: "string", options: null, parent_id: null },
+    { id: 47, name: "EGRANTALAYA", value: "", data_type: "string", options: null, parent_id: null }
   ],
   [
     {
@@ -68,6 +71,46 @@ export const FIXED_BUSINESS_SETTINGS_INSERT_BATCHES = [
       id: 20,
       name: "card_tag_prefix",
       value: "Cqr07",
+      data_type: "string",
+      options: null,
+      parent_id: 1
+    },
+    {
+      id: 54,
+      name: "Block_Duplicate_Book_Uid",
+      value: "false",
+      data_type: "boolean",
+      options: null,
+      parent_id: 1
+    },
+    {
+      id: 58,
+      name: "Block_Duplicate_Card_Uid",
+      value: "false",
+      data_type: "boolean",
+      options: null,
+      parent_id: 1
+    },
+    {
+      id: 55,
+      name: "server_timeout",
+      value: "20",
+      data_type: "number",
+      options: null,
+      parent_id: 1
+    },
+    {
+      id: 56,
+      name: "db_log",
+      value: "web",
+      data_type: "string",
+      options: null,
+      parent_id: 1
+    },
+    {
+      id: 57,
+      name: "CENTRAL_ADMIN_API_URL",
+      value: "",
       data_type: "string",
       options: null,
       parent_id: 1
@@ -165,7 +208,8 @@ export const FIXED_BUSINESS_SETTINGS_INSERT_BATCHES = [
       parent_id: 14
     }
   ],
-  DEFAULT_NCIP_MESSAGE_SETTINGS
+  DEFAULT_NCIP_MESSAGE_SETTINGS,
+  DEFAULT_EGRANTALAYA_SETTINGS.filter((row) => row.name !== "EGRANTALAYA")
 ];
 
 /** Flattened for seeder down / name lists. */
@@ -184,5 +228,5 @@ export const FIXED_BUSINESS_SETTINGS_IDS = DEFAULT_LMS_BUSINESS_SETTINGS.map((r)
 
 /** Leaf setting names for terminal-level businessinstitute defaults. */
 export const LMS_BUSINESS_SETTING_NAMES = DEFAULT_LMS_BUSINESS_SETTINGS.filter(
-  (row) => ![SETTINGS_ROOT, SIP_GROUP, NCIP_GROUP].includes(row.name)
+  (row) => ![SETTINGS_ROOT, SIP_GROUP, NCIP_GROUP, EGRANTALAYA_GROUP].includes(row.name)
 ).map((row) => row.name);

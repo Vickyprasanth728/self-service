@@ -13,10 +13,13 @@ import {
   parseRenewResponse
 } from "../../../integrations/ncip/parsers/ncipResponseParser.js";
 import { normalizeBookDetails } from "../../../integrations/sip2/normalizers/sipNormalizer.js";
+import { formatDueDate } from "../../../integrations/sip2/services/patronLoanService.js";
 
-const buildFailureRow = (itemid, error) => ({
+const buildFailureRow = (itemid, error, extras = {}) => ({
   itemid: String(itemid),
   status: "FAIL",
+  title: extras.title || "",
+  duedate: formatDueDate(extras.duedate) || "",
   remarks: error.message || "NCIP operation failed"
 });
 
@@ -220,19 +223,25 @@ export class NcipHandler extends ILmsHandler {
           itemid: String(itemid)
         });
         const result = parseCheckoutResponse(raw);
+        const resolvedItemId = result.itemid || String(itemid);
+        const resolvedTitle =
+          result.title ||
+          (await this.lookupItemTitleFallback(payload, resolvedItemId, titleCache));
+        const duedate = formatDueDate(result.duedate) || "";
         if (result.ok) {
-          const resolvedItemId = result.itemid || String(itemid);
-          const resolvedTitle =
-            result.title ||
-            (await this.lookupItemTitleFallback(payload, resolvedItemId, titleCache));
           results.push({
             itemid: resolvedItemId,
             status: "SUCCESS",
             title: resolvedTitle,
-            duedate: result.duedate || ""
+            duedate
           });
         } else {
-          results.push(buildFailureRow(itemid, new Error(result.problems[0]?.detail)));
+          results.push(
+            buildFailureRow(resolvedItemId, new Error(result.problems[0]?.detail), {
+              title: resolvedTitle,
+              duedate
+            })
+          );
         }
       } catch (error) {
         results.push(buildFailureRow(itemid, error));
@@ -301,19 +310,25 @@ export class NcipHandler extends ILmsHandler {
         const result = parseRenewResponse(raw);
         patronid = patronid || result.patronid || "";
         name = name || result.name || "";
+        const resolvedItemId = result.itemid || String(itemid);
+        const resolvedTitle =
+          result.title ||
+          (await this.lookupItemTitleFallback(payload, resolvedItemId, titleCache));
+        const duedate = formatDueDate(result.duedate) || "";
         if (result.ok) {
-          const resolvedItemId = result.itemid || String(itemid);
-          const resolvedTitle =
-            result.title ||
-            (await this.lookupItemTitleFallback(payload, resolvedItemId, titleCache));
           results.push({
             itemid: resolvedItemId,
             status: "SUCCESS",
             title: resolvedTitle,
-            duedate: result.duedate || ""
+            duedate
           });
         } else {
-          results.push(buildFailureRow(itemid, new Error(result.problems[0]?.detail)));
+          results.push(
+            buildFailureRow(resolvedItemId, new Error(result.problems[0]?.detail), {
+              title: resolvedTitle,
+              duedate
+            })
+          );
         }
       } catch (error) {
         results.push(buildFailureRow(itemid, error));

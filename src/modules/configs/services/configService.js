@@ -20,6 +20,7 @@ import { ERROR_CODES } from "../../../common/errors/errorCodes.js";
 import { ROLE_NAMES } from "../../../common/constants/roles.js";
 import { assertValidCommunicationType } from "../../../integrations/lms/settings/communicationType.js";
 import { formatBusinessInstituteStoredValue } from "../../../common/utils/businessSettingValue.js";
+import { invalidateRuntimeConfigCaches } from "../../../integrations/runtime/invalidateRuntimeConfigCaches.js";
 
 const mustBeValidInstituteId = async (instituteId) => {
   if (!instituteId || Number.isNaN(Number(instituteId))) {
@@ -429,16 +430,19 @@ export class ConfigService {
         bs.id AS setting_id,
         bs.name,
         bs.data_type,
-        bs.parent_id
+        bs.parent_id,
+        parent.name AS parent_name
       FROM businessinstitute bi
       INNER JOIN businesssettings bs ON bs.id = bi.business_id
+      LEFT JOIN businesssettings parent ON parent.id = bs.parent_id
       WHERE bi.institute_id = :instituteId
+        AND bs.status = 1
     `;
 
     if (terminalId != null) {
       query += " AND bi.terminal_id = :terminalId";
     }
-    query += " ORDER BY bs.id ASC";
+    query += " ORDER BY COALESCE(bs.parent_id, bs.id) ASC, bs.id ASC";
 
     const pagination = parseOptionalPagination(page, pageSize);
     if (pagination) {
@@ -459,40 +463,42 @@ export class ConfigService {
       return [];
     }
 
+    // "Settings" root is exposed as lowercase "settings"; other roots keep their name
+    const toGroupKey = (parentName) =>
+      parentName === "Settings" ? "settings" : parentName;
+
     const result = {};
     rows.forEach((row) => {
       if (!result[row.institute_id]) {
-        result[row.institute_id] = { settings: {} };
+        result[row.institute_id] = {};
       }
 
+      // Root group row — ensure the group key exists at top level
       if (row.parent_id === null) {
-        if (row.name !== "Settings") {
-          return;
-        }
-        if (!result[row.institute_id].settings[row.name]) {
-          result[row.institute_id].settings[row.name] = {};
+        const groupKey = toGroupKey(row.name);
+        if (!result[row.institute_id][groupKey]) {
+          result[row.institute_id][groupKey] = {};
         }
         return;
       }
 
-      const parent = rows.find((candidate) => candidate.setting_id === row.parent_id);
-      if (!parent || parent.name !== "Settings") {
+      // Child setting — nest under parent group key (settings, Reader_Settings, …)
+      if (!row.parent_name) {
         return;
       }
 
-      if (!result[row.institute_id].settings[parent.name]) {
-        result[row.institute_id].settings[parent.name] = {};
+      const groupKey = toGroupKey(row.parent_name);
+      if (!result[row.institute_id][groupKey]) {
+        result[row.institute_id][groupKey] = {};
       }
 
-      result[row.institute_id].settings[parent.name][row.name] = castSettingsValue(
+      result[row.institute_id][groupKey][row.name] = castSettingsValue(
         row.value,
         row.data_type
       );
     });
 
-    return Object.values(result).map((item) => ({
-      settings: item.settings.Settings || {}
-    }));
+    return Object.values(result);
   }
 
   async listScreenConfigsLegacy({ auth, instituteId = null, terminalId = null }) {
@@ -760,6 +766,9 @@ export class ConfigService {
         }
       }
     });
+
+    // Apply new server_timeout / other runtime settings on the next request.
+    invalidateRuntimeConfigCaches();
   }
 
   async updateControlISS({ data = [], lastmodifiedby }) {

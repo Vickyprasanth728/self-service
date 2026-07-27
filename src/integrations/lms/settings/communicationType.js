@@ -3,13 +3,19 @@ import { sequelize } from "../../../config/database.js";
 import { COMMUNICATION_TYPE_KEY } from "./lmsSettingKeys.js";
 import { resolveCommunicationTypeSettingId } from "./communicationTypeLookup.js";
 
-export const ALLOWED_COMMUNICATION_TYPES = ["SIP", "NCIP"];
+export const ALLOWED_COMMUNICATION_TYPES = [
+  "SIP",
+  "NCIP",
+  "AUTOLIB",
+  "SOUL",
+  "EGRANTALAYA"
+];
 
 export const INVALID_COMMUNICATION_TYPE_MESSAGE = (raw) =>
-  `Invalid communication type '${raw}'. Allowed values: SIP, NCIP.`;
+  `Invalid communication type '${raw}'. Allowed values: ${ALLOWED_COMMUNICATION_TYPES.join(", ")}.`;
 
 /**
- * Accepts only exact SIP or NCIP (case-insensitive). Rejects values like SIP1.
+ * Accepts exact allowed types (case-insensitive). Rejects values like SIP1.
  */
 export const parseCommunicationType = (value) => {
   const normalized = String(value ?? "").trim().toUpperCase();
@@ -110,14 +116,14 @@ export const loadCommunicationTypeForTerminal = async ({ instituteId, terminalId
       };
     }
     return {
-      error: `communicationType is not set in businessinstitute for institute ${instituteId}, terminal ${terminalId}. Set value to SIP or NCIP.`
+      error: `communicationType is not set in businessinstitute for institute ${instituteId}, terminal ${terminalId}. Set value to ${ALLOWED_COMMUNICATION_TYPES.join(", ")}.`
     };
   }
 
   const effectiveRaw = String(row.institute_value ?? "").trim();
   if (!effectiveRaw) {
     return {
-      error: `communicationType is empty in businessinstitute for terminal ${terminalId}. Set value to SIP or NCIP.`
+      error: `communicationType is empty in businessinstitute for terminal ${terminalId}. Set value to ${ALLOWED_COMMUNICATION_TYPES.join(", ")}.`
     };
   }
 

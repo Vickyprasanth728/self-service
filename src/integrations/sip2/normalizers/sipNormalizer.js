@@ -125,12 +125,14 @@ export const normalizeCheckoutBulk = (patronId, rows) => ({
       ? {
           itemid: row.itemId,
           status: "SUCCESS",
-          title: row.title,
-          duedate: formatDueDate(row.dueDate)
+          title: row.title || "",
+          duedate: formatDueDate(row.dueDate) || ""
         }
       : {
           itemid: row.itemId,
           status: "FAIL",
+          title: row.title || "",
+          duedate: formatDueDate(row.dueDate) || "",
           remarks: row.screenMessage || "Checkout failed"
         }
   )
@@ -167,12 +169,14 @@ export const normalizeRenewBulk = (patronId, rows) => ({
       ? {
           itemid: row.itemId,
           status: "SUCCESS",
-          title: row.title,
-          duedate: formatDueDate(row.dueDate)
+          title: row.title || "",
+          duedate: formatDueDate(row.dueDate) || ""
         }
       : {
           itemid: row.itemId,
           status: "FAIL",
+          title: row.title || "",
+          duedate: formatDueDate(row.dueDate) || "",
           remarks: row.screenMessage || "Renew failed"
         }
   )

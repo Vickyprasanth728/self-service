@@ -1,7 +1,9 @@
 import {
   buildCentralAdminTransactionPayload,
-  formatCentralAdminDateTime
-} from "../../integrations/central-admin/services/centralAdminTransactionService.js";
+  formatCentralAdminDateTime,
+  SOFTWARE_NAME
+} from "../../integrations/central-admin/utils/payloadBuilder.js";
+import { shouldSyncToCentralAdmin } from "../../integrations/central-admin/settings/centralAdminSettingsLoader.js";
 
 describe("central admin transaction payload", () => {
   it("maps checkout rows to Central Admin Issue records", () => {
@@ -12,6 +14,7 @@ describe("central admin transaction payload", () => {
       branch: "Central Library",
       system: "Self Service -4",
       university: "SRM",
+      userIn: "admin1",
       datetime: new Date("2025-12-11T12:26:33"),
       result: {
         results: [
@@ -36,7 +39,9 @@ describe("central admin transaction payload", () => {
       remarks: "",
       system: "Self Service -4",
       branch: "Central Library",
-      university: "SRM"
+      university: "SRM",
+      softwarename: SOFTWARE_NAME,
+      userin: "admin1"
     });
     expect(payload.data[0].datetime).toBe("2025-12-11 12:26:33");
   });
@@ -67,11 +72,71 @@ describe("central admin transaction payload", () => {
       status: "False",
       remarks: "Checkin failed",
       system: "Self Service -4",
-      university: "SRM"
+      university: "SRM",
+      softwarename: "Self Service"
     });
+  });
+
+  it("prefers Return patronid from result row then result then request", () => {
+    const fromRow = buildCentralAdminTransactionPayload({
+      functionality: "Return",
+      patronId: "REQUEST",
+      itemIds: [1],
+      branch: "B",
+      system: "S",
+      university: "U",
+      result: {
+        patronid: "RESULT",
+        data: [{ itemid: "1", status: "SUCCESS", patronid: "ROW" }]
+      }
+    });
+    expect(fromRow.data[0].patronid).toBe("ROW");
+
+    const fromResult = buildCentralAdminTransactionPayload({
+      functionality: "Return",
+      patronId: "REQUEST",
+      itemIds: [1],
+      branch: "B",
+      system: "S",
+      university: "U",
+      result: {
+        patronid: "RESULT",
+        data: [{ itemid: "1", status: "SUCCESS" }]
+      }
+    });
+    expect(fromResult.data[0].patronid).toBe("RESULT");
+
+    const fromRequest = buildCentralAdminTransactionPayload({
+      functionality: "Return",
+      patronId: "REQUEST",
+      itemIds: [1],
+      branch: "B",
+      system: "S",
+      university: "U",
+      result: { data: [{ itemid: "1", status: "SUCCESS" }] }
+    });
+    expect(fromRequest.data[0].patronid).toBe("REQUEST");
   });
 
   it("formats datetime as YYYY-MM-DD HH:mm:ss", () => {
     expect(formatCentralAdminDateTime(new Date("2025-12-11T07:06:05"))).toBe("2025-12-11 07:06:05");
+  });
+});
+
+describe("shouldSyncToCentralAdmin", () => {
+  it("syncs only when value is exactly both (case-insensitive)", () => {
+    expect(shouldSyncToCentralAdmin("both")).toBe(true);
+    expect(shouldSyncToCentralAdmin("BOTH")).toBe(true);
+    expect(shouldSyncToCentralAdmin(" Both ")).toBe(true);
+  });
+
+  it("skips for web, yes, empty, missing, and other values", () => {
+    expect(shouldSyncToCentralAdmin("web")).toBe(false);
+    expect(shouldSyncToCentralAdmin("yes")).toBe(false);
+    expect(shouldSyncToCentralAdmin("true")).toBe(false);
+    expect(shouldSyncToCentralAdmin("1")).toBe(false);
+    expect(shouldSyncToCentralAdmin("")).toBe(false);
+    expect(shouldSyncToCentralAdmin(null)).toBe(false);
+    expect(shouldSyncToCentralAdmin(undefined)).toBe(false);
   });
 });

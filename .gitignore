@@ -8,3 +8,7 @@ logs/
 uploads/
 !uploads/users/
 !uploads/users/.gitkeep
+!uploads/faces/
+!uploads/faces/.gitkeep
+src/modules/face-recognition/models/*.bin
+src/modules/face-recognition/models/*manifest.json

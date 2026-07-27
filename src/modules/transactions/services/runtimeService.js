@@ -1,15 +1,22 @@
 import { lmsService } from "../../lms/services/lmsService.js";
 import { centralAdminTransactionService } from "../../../integrations/central-admin/services/centralAdminTransactionService.js";
 import { resolveTerminalIdFromPayload } from "../../../integrations/lms/settings/lmsCommunicationSettingsLoader.js";
-import { env } from "../../../config/env.js";
-import { logger } from "../../../config/logger.js";
+import { isBookDuplicationEnabled } from "../../../integrations/runtime/settings/bookDuplicationLoader.js";
+import { isCardDuplicationEnabled } from "../../../integrations/runtime/settings/cardDuplicationLoader.js";
+import { runWithServerTimeout } from "../../../integrations/runtime/settings/serverTimeoutLoader.js";
+import { enrichLookupUserPhotoFromKoha } from "../../../integrations/koha/services/kohaLookupUserPhoto.js";
 import { AppError } from "../../../common/errors/AppError.js";
 import { ERROR_CODES } from "../../../common/errors/errorCodes.js";
 import { Institute, Role, Transaction, UsersInstituteMap } from "../../../models/index.js";
 import { ROLE_NAMES } from "../../../common/constants/roles.js";
 import { assertRuntimeTransactionContext } from "../validators/runtimeTransactionValidator.js";
+import { normalizeBookMappings, resolveBookDuplicateFlags } from "./bookDuplication.js";
+import { normalizeCardMappings, resolveCardDuplicateFlags } from "./cardDuplication.js";
 
 const toArray = (value) => (Array.isArray(value) ? value : [value]);
+
+const resolveUserIn = (auth) =>
+  String(auth?.username || auth?.user?.username || auth?.name || "").trim();
 
 export class RuntimeService {
   async resolveInstituteId(insid) {
@@ -82,20 +89,7 @@ export class RuntimeService {
   }
 
   queueCentralAdminSync(params) {
-    const run = () =>
-      this.syncCentralAdminTransactions(params).catch((error) => {
-        logger.error("Background Central Admin sync failed", {
-          functionality: params.functionality,
-          error: error.message
-        });
-      });
-
-    if (env.centralAdmin.syncAsync) {
-      void run();
-      return;
-    }
-
-    return run();
+    return centralAdminTransactionService.queueSync(params);
   }
 
   buildCentralAdminSyncParams({
@@ -108,7 +102,9 @@ export class RuntimeService {
     university,
     instituteId,
     terminalId,
-    userId
+    userId,
+    userIn = "",
+    payload = {}
   }) {
     return {
       functionality,
@@ -120,60 +116,76 @@ export class RuntimeService {
       university,
       instituteId,
       terminalId,
-      userId
+      userId,
+      userIn,
+      payload
     };
   }
 
-  async syncCentralAdminTransactions({
-    functionality,
-    patronId,
-    itemIds,
-    result,
-    branch,
-    system,
-    university,
-    instituteId = null,
-    terminalId = null,
-    userId = null
-  }) {
-    await centralAdminTransactionService.syncTransactions({
-      functionality,
-      patronId,
-      itemIds,
-      result,
-      branch,
-      system,
-      university,
-      instituteId,
-      terminalId,
-      userId
-    });
+  async syncCentralAdminTransactions(params) {
+    await centralAdminTransactionService.syncSafely(params);
   }
 
   async lookupUser(payload, auth) {
     const instituteId = await this.resolveInstituteId(payload.insid);
     await this.assertInstituteAccess(auth, instituteId);
-    const result = await lmsService.execute({
-      instituteId,
-      operation: "lookupUser",
-      payload
+    const terminalId = resolveTerminalIdFromPayload(payload);
+
+    const mappings = normalizeCardMappings(payload.cardMappings);
+    if (mappings.length) {
+      const duplicationEnabled = await isCardDuplicationEnabled({
+        instituteId,
+        terminalId,
+        payload
+      });
+      if (duplicationEnabled) {
+        const flags = await resolveCardDuplicateFlags(instituteId, mappings);
+        if (flags.some(Boolean)) {
+          return {
+            status: false,
+            message: "Duplicate card"
+          };
+        }
+      }
+    }
+
+    return runWithServerTimeout({ instituteId, terminalId }, async () => {
+      const result = await lmsService.execute({
+        instituteId,
+        operation: "lookupUser",
+        payload
+      });
+
+      const patronid = result?.patronid || payload?.uid || payload?.patronid || "";
+      let photo = result?.photo || null;
+
+      if (result?.status && patronid) {
+        photo = await enrichLookupUserPhotoFromKoha({
+          instituteId,
+          terminalId,
+          payload,
+          patronId: patronid,
+          currentPhoto: photo
+        });
+      }
+
+      return {
+        status: Boolean(result?.status),
+        message: result?.status ? "success" : result?.message || "failed",
+        patronid: result?.patronid || "",
+        name: result?.name || "",
+        department: result?.department || "",
+        email: result?.email || "",
+        mobile: result?.mobile || "",
+        photo: photo || null,
+        fine: result?.fine || "0",
+        limit: result?.limit || "0",
+        loaneditemscount: result?.loaneditemscount || "0",
+        loaneditems: result?.loaneditems || [],
+        overdueitemscount: result?.overdueitemscount || "0",
+        overdueitems: result?.overdueitems || []
+      };
     });
-    return {
-      status: Boolean(result?.status),
-      message: result?.status ? "success" : result?.message || "failed",
-      patronid: result?.patronid || "",
-      name: result?.name || "",
-      department: result?.department || "",
-      email: result?.email || "",
-      mobile: result?.mobile || "",
-      photo: result?.photo || null,
-      fine: result?.fine || "0",
-      limit: result?.limit || "0",
-      loaneditemscount: result?.loaneditemscount || "0",
-      loaneditems: result?.loaneditems || [],
-      overdueitemscount: result?.overdueitemscount || "0",
-      overdueitems: result?.overdueitems || []
-    };
   }
 
   async lookupItem(payload, auth) {
@@ -186,37 +198,58 @@ export class RuntimeService {
     }
     const instituteId = await this.resolveInstituteId(payload.insid);
     await this.assertInstituteAccess(auth, instituteId);
-    const results = [];
-    for (const itemid of payload.itemid) {
-      let result;
-      try {
-        result = await lmsService.execute({
-          instituteId,
-          operation: "lookupItem",
-          payload: {
-            ...payload,
-            itemid: String(itemid)
-          }
-        });
-      } catch (error) {
-        if (error instanceof AppError && error.statusCode < 500) {
-          results.push({
-            itemid: String(itemid),
-            title: "Item not found"
-          });
-          continue;
-        }
-        throw error;
-      }
+    const terminalId = resolveTerminalIdFromPayload(payload);
 
-      results.push({
-        itemid: result?.itemid || itemid,
-        title:
-          result?.status === false
-            ? result.title || result.message || "Item not found"
-            : result?.title || ""
+    const results = await runWithServerTimeout({ instituteId, terminalId }, async () => {
+      const rows = [];
+      for (const itemid of payload.itemid) {
+        let result;
+        try {
+          result = await lmsService.execute({
+            instituteId,
+            operation: "lookupItem",
+            payload: {
+              ...payload,
+              itemid: String(itemid)
+            }
+          });
+        } catch (error) {
+          if (error instanceof AppError && error.statusCode < 500) {
+            rows.push({
+              itemid: String(itemid),
+              title: "Item not found"
+            });
+            continue;
+          }
+          throw error;
+        }
+
+        rows.push({
+          itemid: result?.itemid || itemid,
+          title:
+            result?.status === false
+              ? result.title || result.message || "Item not found"
+              : result?.title || ""
+        });
+      }
+      return rows;
+    });
+
+    const mappings = normalizeBookMappings(payload.bookMappings);
+    if (mappings.length) {
+      const duplicationEnabled = await isBookDuplicationEnabled({
+        instituteId,
+        terminalId,
+        payload
       });
+      if (duplicationEnabled) {
+        const flags = await resolveBookDuplicateFlags(instituteId, mappings);
+        for (let i = 0; i < results.length; i += 1) {
+          results[i].duplicate = Boolean(flags[i]);
+        }
+      }
     }
+
     return {
       status: true,
       message: "success",
@@ -243,11 +276,13 @@ export class RuntimeService {
     const instituteId = await this.resolveInstituteId(payload.insid);
     await this.assertInstituteAccess(auth, instituteId);
     const terminalId = resolveTerminalIdFromPayload(payload);
-    const result = await lmsService.execute({
-      instituteId,
-      operation: "checkout",
-      payload
-    });
+    const result = await runWithServerTimeout({ instituteId, terminalId }, async () =>
+      lmsService.execute({
+        instituteId,
+        operation: "checkout",
+        payload
+      })
+    );
     await this.logTransactions({
       instituteId,
       terminalId,
@@ -268,7 +303,9 @@ export class RuntimeService {
         university,
         instituteId,
         terminalId,
-        userId: auth.userid
+        userId: auth.userid,
+        userIn: resolveUserIn(auth),
+        payload
       })
     );
     return {
@@ -291,12 +328,20 @@ export class RuntimeService {
     const instituteId = await this.resolveInstituteId(payload.insid);
     await this.assertInstituteAccess(auth, instituteId);
     const terminalId = resolveTerminalIdFromPayload(payload);
-    const result = await lmsService.execute({
-      instituteId,
-      operation: "checkin",
-      payload
-    });
-    const patronId = result?.patronid || "";
+    const result = await runWithServerTimeout({ instituteId, terminalId }, async () =>
+      lmsService.execute({
+        instituteId,
+        operation: "checkin",
+        payload
+      })
+    );
+    const rows = this.normalizeOperationRows(result);
+    const patronId =
+      rows.find((row) => row?.patronid || row?.patronId)?.patronid ||
+      rows.find((row) => row?.patronid || row?.patronId)?.patronId ||
+      result?.patronid ||
+      payload.patronid ||
+      "";
     await this.logTransactions({
       instituteId,
       terminalId,
@@ -317,7 +362,9 @@ export class RuntimeService {
         university,
         instituteId,
         terminalId,
-        userId: auth.userid
+        userId: auth.userid,
+        userIn: resolveUserIn(auth),
+        payload
       })
     );
     return {
@@ -347,11 +394,13 @@ export class RuntimeService {
     const instituteId = await this.resolveInstituteId(payload.insid);
     await this.assertInstituteAccess(auth, instituteId);
     const terminalId = resolveTerminalIdFromPayload(payload);
-    const result = await lmsService.execute({
-      instituteId,
-      operation: "renew",
-      payload
-    });
+    const result = await runWithServerTimeout({ instituteId, terminalId }, async () =>
+      lmsService.execute({
+        instituteId,
+        operation: "renew",
+        payload
+      })
+    );
     await this.logTransactions({
       instituteId,
       terminalId,
@@ -372,7 +421,9 @@ export class RuntimeService {
         university,
         instituteId,
         terminalId,
-        userId: auth.userid
+        userId: auth.userid,
+        userIn: resolveUserIn(auth),
+        payload
       })
     );
     return {

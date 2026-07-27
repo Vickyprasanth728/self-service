@@ -360,11 +360,11 @@ const parseItemOperationResponse = (xml, responseName) => {
     itemid: itemId,
     title,
     agencyid: extractAgencyId(responseNode),
-    duedate:
-      responseNode?.DateDue ||
-      responseNode?.Loan?.DateDue ||
-      responseNode?.ItemOptionalFields?.DateDue ||
-      "",
+    duedate: firstText(
+      responseNode?.DateDue,
+      responseNode?.Loan?.DateDue,
+      responseNode?.ItemOptionalFields?.DateDue
+    ),
     fine: String(
       responseNode?.ItemOptionalFields?.ItemUseRestrictionType ||
         responseNode?.UserFiscalAccount?.AccruedFee?.MonetaryValue ||

@@ -17,11 +17,11 @@ export class LmsSessionPool {
     const instituteId = config.institute_id ?? "0";
     const terminalId = config.terminal_id ?? config.terminalAutoId ?? "0";
 
-    if (type === "SIP") {
+    if (type === "SIP" || type === "AUTOLIB" || type === "SOUL") {
       return `${type}:${instituteId}:${terminalId}:${config.host}:${config.port}`;
     }
 
-    if (type === "NCIP") {
+    if (type === "NCIP" || type === "EGRANTALAYA") {
       const endpoint = config.ncip_url || config.host || config.base_url || "";
       return `${type}:${instituteId}:${terminalId}:${endpoint}`;
     }

@@ -620,7 +620,7 @@ terminalid: number (optional — local transaction log only)`,
     errorResponse: `{ "status": false, "message": "patronid is mandatory and must be string" }
 { "status": false, "message": "itemid must be a non-empty array" }
 // Partial success (HTTP 200):
-{ "status": true, "data": [{ "itemid": "BK001", "status": "SUCCESS" }, { "itemid": "BK002", "status": "FAIL", "remarks": "..." }] }`
+{ "status": true, "data": [{ "itemid": "BK001", "status": "SUCCESS", "title": "", "duedate": "2026-07-15" }, { "itemid": "BK002", "status": "FAIL", "title": "", "duedate": "2026-07-15", "remarks": "..." }] }`
   },
   {
     module: "Runtime (LMS)",
@@ -694,6 +694,7 @@ insid, branch, system, university, terminalid: same as checkout`,
     errorCodes: "400, 401, 403, 502",
     errorResponse: `{ "status": false, "message": "itemid must be a non-empty array" }
 { "status": false, "message": "patronid is mandatory and must be string" }
+{ "status": true, "data": [{ "itemid": "BK001", "status": "FAIL", "title": "Book Title", "duedate": "2026-07-15", "remarks": "NO_MORE_RENEWALS" }] }
 { "status": false, "message": "LMS operation timeout" }`
   },
 
@@ -736,6 +737,8 @@ Koha integration errors (502)`
     permission: "—",
     body: `{
   "patronid": "K00001",
+  "institute_id": 1,
+  "terminal_id": 1,
   "pay_amount": 50.00,
   "items": [
     { "itemid": "BK002", "amount": 25.00 },
@@ -743,6 +746,8 @@ Koha integration errors (502)`
   ]
 }`,
     bodyTypes: `patronid: string (required)
+institute_id: number (required — used to resolve Razorpay keys from businessinstitute)
+terminal_id: number (required — used to resolve Razorpay keys from businessinstitute)
 pay_amount: number (required, must equal sum of items[].amount)
 items: array (required, non-empty)
   itemid: string (required, unique, must exist in Koha overdue_items)
@@ -753,6 +758,8 @@ items: array (required, non-empty)
     response: `{
   "success": true,
   "patronid": "K00001",
+  "institute_id": 1,
+  "terminal_id": 1,
   "pay_amount": 50,
   "total_amount": 50,
   "items": [{ "itemid": "BK002", "amount": 25 }],
@@ -762,8 +769,12 @@ items: array (required, non-empty)
   "qr_image_url": "https://...",
   "qr_image": "data:image/png;base64,..."
 }`,
-    errorCodes: "400, 502",
+    errorCodes: "400, 404, 502, 503",
     errorResponse: `{ "status": false, "message": "patronid is required" }
+{ "status": false, "message": "institute_id is required and must be a positive integer" }
+{ "status": false, "message": "terminal_id is required and must be a positive integer" }
+{ "status": false, "message": "Terminal not found for the given institute_id" }
+{ "status": false, "message": "Razorpay credentials are not configured for this institute_id and terminal_id in businessinstitute." }
 { "status": false, "message": "items is required and must be a non-empty array" }
 { "status": false, "message": "Duplicate itemid: BK002" }
 { "status": false, "message": "pay_amount must match the sum of item amounts" }

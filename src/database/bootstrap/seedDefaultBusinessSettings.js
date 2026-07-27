@@ -1,10 +1,10 @@
 import { FIXED_BUSINESS_SETTINGS_INSERT_BATCHES } from "./data/defaultLmsBusinessSettings.js";
 
-/** Highest fixed id in default LMS + NCIP business settings seed data. */
-export const DEFAULT_BUSINESS_SETTINGS_ID_MAX = 46;
+/** Highest fixed id in default LMS + NCIP + EGRANTALAYA business settings seed data. */
+export const DEFAULT_BUSINESS_SETTINGS_ID_MAX = 57;
 
 /**
- * Idempotent insert of default businesssettings rows (ids 1–46).
+ * Idempotent insert of default businesssettings rows (ids 1–57).
  * Used by migrations and platform bootstrap on fresh databases.
  *
  * @param {import("sequelize").QueryInterface} queryInterface

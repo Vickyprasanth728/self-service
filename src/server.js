@@ -5,6 +5,7 @@ import { logger } from "./config/logger.js";
 import { fileLog } from "./common/logging/selfserviceFileLog.js";
 import { registerProductionLogging } from "./common/logging/registerProductionLogging.js";
 import { bootstrapLmsHandlers } from "./modules/lms/bootstrap.js";
+import { preloadModels } from "./modules/face-recognition/index.js";
 import { verifyLicense } from "../license/License_Module/index.js";
 import chalk from "chalk";
 
@@ -63,6 +64,10 @@ const start = async () => {
         nodeEnv: env.nodeEnv,
         logDir: env.logging.dir
       });
+    });
+
+    preloadModels().catch((err) => {
+      logger.warn("Face model preload failed", { error: err?.message || String(err) });
     });
   } catch (error) {
     logger.error("Server bootstrap failed", { error: error.message, stack: error.stack });

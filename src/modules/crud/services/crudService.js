@@ -22,6 +22,7 @@ import {
   formatBusinessInstituteStoredValue,
   normalizeBooleanSettingValue
 } from "../../../common/utils/businessSettingValue.js";
+import { invalidateRuntimeConfigCaches } from "../../../integrations/runtime/invalidateRuntimeConfigCaches.js";
 import {
   BusinessInstitute,
   BusinessSetting,
@@ -81,6 +82,7 @@ const normalizeSearchText = (query) =>
   (query.search ?? query.q ?? query.keyword)?.trim() ?? "";
 
 const parseDeleteIds = (rawId) => {
+  // Single: "5" | Multi: "1,2,3,4" (spaces allowed around commas)
   const parts = String(rawId ?? "")
     .split(",")
     .map((item) => item.trim())
@@ -101,7 +103,7 @@ const parseDeleteIds = (rawId) => {
     throw new AppError({
       statusCode: 400,
       code: ERROR_CODES.VALIDATION_ERROR,
-      message: "Invalid id"
+      message: "Invalid id. Use a single id or comma-separated ids like 1,2,3,4"
     });
   }
 
@@ -386,7 +388,15 @@ export class CrudService {
         auth,
         transaction
       });
-      return created.toJSON();
+      const createdJson = created.toJSON();
+      if (
+        normalizedTableName === "businesssettings" ||
+        normalizedTableName === "businessinstitute" ||
+        normalizedTableName === "terminal"
+      ) {
+        invalidateRuntimeConfigCaches();
+      }
+      return createdJson;
     });
   }
 
@@ -965,12 +975,21 @@ export class CrudService {
         auth,
         transaction
       });
-      return updated.toJSON();
+      const updatedJson = updated.toJSON();
+      if (
+        normalizedTableName === "businesssettings" ||
+        normalizedTableName === "businessinstitute" ||
+        normalizedTableName === "terminal"
+      ) {
+        invalidateRuntimeConfigCaches();
+      }
+      return updatedJson;
     });
   }
 
   async delete({ tableName, id, auth }) {
-    const { config } = this.getConfigOrThrow(tableName);
+    const { config, normalizedTableName } = this.getConfigOrThrow(tableName);
+    // Supports single id (`/5`) or comma-separated multi delete (`/1,2,3,4`)
     const ids = parseDeleteIds(id);
     const existingRows = await crudRepository.findAllByIds(config.model, ids, {
       attributes: config.instituteScoped ? ["id", "institute_id"] : ["id"]
@@ -1003,7 +1022,13 @@ export class CrudService {
           message: "Delete operation failed for one or more ids"
         });
       }
-      return true;
+      if (
+        normalizedTableName === "businesssettings" ||
+        normalizedTableName === "businessinstitute"
+      ) {
+        invalidateRuntimeConfigCaches();
+      }
+      return { ids, count: ids.length };
     });
   }
 

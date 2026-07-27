@@ -35,12 +35,17 @@ export class CrudController {
 
   async delete(req, res, next) {
     try {
-      await crudService.delete({
+      const result = await crudService.delete({
         tableName: req.params.table,
         id: req.params.id,
         auth: req.auth
       });
-      return successResponse(res, "Record deleted successfully", {});
+      const isMulti = result.count > 1;
+      return successResponse(
+        res,
+        isMulti ? "Records deleted successfully" : "Record deleted successfully",
+        { ids: result.ids, count: result.count }
+      );
     } catch (error) {
       return next(error);
     }

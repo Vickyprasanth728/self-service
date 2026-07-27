@@ -5,9 +5,12 @@ import {
 } from "../../integrations/lms/settings/communicationType.js";
 
 describe("communication type parsing", () => {
-  it("accepts SIP and NCIP only", () => {
+  it("accepts SIP, NCIP, AUTOLIB, SOUL, and EGRANTALAYA", () => {
     expect(parseCommunicationType("sip")).toBe("SIP");
     expect(parseCommunicationType("NCIP")).toBe("NCIP");
+    expect(parseCommunicationType("autolib")).toBe("AUTOLIB");
+    expect(parseCommunicationType("SOUL")).toBe("SOUL");
+    expect(parseCommunicationType("egrantalaya")).toBe("EGRANTALAYA");
     expect(parseCommunicationType("SIP1")).toBeNull();
   });
 

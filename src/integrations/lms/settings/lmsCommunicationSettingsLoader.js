@@ -15,6 +15,10 @@ import { loadCommunicationTypeForTerminal } from "./communicationType.js";
 
 const normalizeKey = (name) => String(name ?? "").replace(/\s*\(.*\)\s*$/u, "").trim();
 
+const PROTOCOL_NAME_HOSTS = /^(SIP|NCIP|AUTOLIB|SOUL|EGRANTALAYA)$/i;
+
+const SIP_FAMILY_TYPES = new Set(["SIP", "AUTOLIB", "SOUL"]);
+
 /** Empty businessinstitute override falls back to businesssettings default (transport fields only). */
 const resolveTransportSettingValue = (overrideValue, defaultValue) => {
   if (overrideValue === null || overrideValue === undefined) {
@@ -116,16 +120,18 @@ const loadTransportSettingValues = async ({ instituteId, terminalId }) => {
   return { values, terminalId: resolvedTerminalId };
 };
 
-const buildSipConfig = (instituteId, raw) => ({
+const buildSipFamilyConfig = (instituteId, communicationType, raw) => ({
   institute_id: instituteId,
-  communication_type: "SIP",
+  communication_type: communicationType,
   host: String(raw.sipHost ?? "").trim(),
   port: toNumber(raw.sipPort),
   username: raw.sipUsername ?? "",
   password: raw.sipPassword ?? "",
   timeout_ms: toNumber(raw.sipTimeoutMs, 3000),
   retry_limit: toNumber(raw.sipRetryLimit, 2),
-  checksum_enabled: toBoolean(raw.sipChecksumEnabled)
+  // AUTOLIB always disables checksum regardless of UI setting
+  checksum_enabled:
+    communicationType === "AUTOLIB" ? false : toBoolean(raw.sipChecksumEnabled)
 });
 
 const buildNcipConfig = (instituteId, raw) => ({
@@ -139,6 +145,25 @@ const buildNcipConfig = (instituteId, raw) => ({
   retry_limit: toNumber(raw.ncipRetryLimit, 2),
   checksum_enabled: false
 });
+
+const buildEgrantalayaConfig = (instituteId, raw) => {
+  let host = String(raw.egrantalayaHost ?? "").trim();
+  if (host && !/^https?:\/\//i.test(host) && !PROTOCOL_NAME_HOSTS.test(host)) {
+    host = `http://${host}`;
+  }
+  return {
+    institute_id: instituteId,
+    communication_type: "EGRANTALAYA",
+    host,
+    username: String(raw.egrantalayaUsername ?? "").trim(),
+    password: String(raw.egrantalayaPassword ?? "").trim(),
+    cluster: String(raw.egrantalayaCluster ?? "").trim(),
+    agency_code: String(raw.egrantalayaAgencyCode ?? "").trim(),
+    timeout_ms: toNumber(raw.egrantalayaTimeoutMs, 20000),
+    retry_limit: 0,
+    checksum_enabled: false
+  };
+};
 
 export const loadLmsCommunicationConfig = async ({
   instituteId,
@@ -177,26 +202,62 @@ export const loadLmsCommunicationConfig = async ({
 
   values[COMMUNICATION_TYPE_KEY] = resolvedType;
 
-  const config =
-    resolvedType === "NCIP" ? buildNcipConfig(instituteId, values) : buildSipConfig(instituteId, values);
-
-  if (resolvedType === "SIP" && (!config.host || !config.port)) {
+  let config;
+  if (resolvedType === "NCIP") {
+    config = buildNcipConfig(instituteId, values);
+  } else if (resolvedType === "EGRANTALAYA") {
+    config = buildEgrantalayaConfig(instituteId, values);
+  } else if (SIP_FAMILY_TYPES.has(resolvedType)) {
+    config = buildSipFamilyConfig(instituteId, resolvedType, values);
+  } else {
     throw new AppError({
       statusCode: 400,
       code: ERROR_CODES.VALIDATION_ERROR,
-      message: "SIP LMS host/port configuration missing in business settings"
+      message: `Unsupported communication type '${resolvedType}'`
+    });
+  }
+
+  config.terminal_id = resolvedTerminalId;
+
+  if (SIP_FAMILY_TYPES.has(resolvedType) && (!config.host || !config.port)) {
+    throw new AppError({
+      statusCode: 400,
+      code: ERROR_CODES.VALIDATION_ERROR,
+      message: `${resolvedType} LMS host/port configuration missing in business settings`
     });
   }
 
   if (resolvedType === "NCIP") {
     const ncipHost = String(config.host ?? "").trim();
-    if (!ncipHost || /^(SIP|NCIP)$/i.test(ncipHost)) {
+    if (!ncipHost || PROTOCOL_NAME_HOSTS.test(ncipHost)) {
       throw new AppError({
         statusCode: 400,
         code: ERROR_CODES.VALIDATION_ERROR,
         message:
           "NCIP endpoint (ncipHost) is missing or invalid for this terminal. " +
           "Set businessinstitute ncipHost to http://host:port (separate from communicationType)."
+      });
+    }
+  }
+
+  if (resolvedType === "EGRANTALAYA") {
+    const host = String(config.host ?? "").trim();
+    if (!host || PROTOCOL_NAME_HOSTS.test(host)) {
+      throw new AppError({
+        statusCode: 400,
+        code: ERROR_CODES.VALIDATION_ERROR,
+        message:
+          "EGRANTALAYA endpoint (egrantalayaHost) is missing or invalid for this terminal. " +
+          "Set businessinstitute egrantalayaHost to a full .asmx URL (separate from communicationType)."
+      });
+    }
+    if (!config.username || !config.password || !config.cluster || !config.agency_code) {
+      throw new AppError({
+        statusCode: 400,
+        code: ERROR_CODES.VALIDATION_ERROR,
+        message:
+          "EGRANTALAYA credentials incomplete. Set egrantalayaUsername, egrantalayaPassword, " +
+          "egrantalayaCluster, and egrantalayaAgencyCode for this terminal."
       });
     }
   }

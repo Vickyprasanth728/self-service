@@ -14,8 +14,18 @@ export const SIP_SETTING_KEYS = [
 
 export const NCIP_TRANSPORT_KEYS = ["ncipHost", "ncipPort", "ncipTimeoutMs", "ncipRetryLimit"];
 
+export const EGRANTALAYA_SETTING_KEYS = [
+  "egrantalayaHost",
+  "egrantalayaUsername",
+  "egrantalayaPassword",
+  "egrantalayaCluster",
+  "egrantalayaAgencyCode",
+  "egrantalayaTimeoutMs"
+];
+
 export const LMS_TRANSPORT_SETTING_KEYS = [
   COMMUNICATION_TYPE_KEY,
   ...SIP_SETTING_KEYS,
-  ...NCIP_TRANSPORT_KEYS
+  ...NCIP_TRANSPORT_KEYS,
+  ...EGRANTALAYA_SETTING_KEYS
 ];

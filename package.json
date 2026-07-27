@@ -25,11 +25,15 @@
     "db:setup:reports": "npm run db:migrate && npm run db:seed:reports-permissions",
     "test:reports": "node src/scripts/test-reports-api.js",
     "docs:reports": "node src/scripts/generate-reports-api-docs.js",
-    "docs:api": "node src/scripts/generate-selfservice-api-docs.js"
+    "docs:api": "node src/scripts/generate-selfservice-api-docs.js",
+    "download-face-models": "node src/modules/face-recognition/scripts/download-face-models.js"
   },
   "author": "2CQR",
   "license": "UNLICENSED",
   "dependencies": {
+    "@tensorflow/tfjs": "^4.22.0",
+    "@tensorflow/tfjs-backend-wasm": "^4.22.0",
+    "@vladmandic/face-api": "^1.7.15",
     "axios": "^1.7.7",
     "bcrypt": "^5.1.1",
     "body-parser": "^1.20.3",
@@ -75,6 +79,7 @@
     "read-excel-file": "^5.8.8",
     "sequelize": "^6.37.3",
     "serve-static": "^1.16.2",
+    "sharp": "^0.33.5",
     "stripe": "^17.3.1",
     "swagger-ui-express": "^5.0.1",
     "toobusy-js": "^0.5.1",

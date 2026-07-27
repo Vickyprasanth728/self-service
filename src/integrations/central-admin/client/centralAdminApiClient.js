@@ -1,16 +1,15 @@
 import axios from "axios";
-import { env } from "../../../config/env.js";
 import { AppError } from "../../../common/errors/AppError.js";
 import { ERROR_CODES } from "../../../common/errors/errorCodes.js";
+import { centralAdminConfig } from "../config/centralAdmin.config.js";
 
-const normalizeBaseUrl = (baseUrl) => {
+export const normalizeCentralAdminApiUrl = (baseUrl) => {
   const trimmed = String(baseUrl || "").trim().replace(/\/$/, "");
   if (!trimmed) {
     throw new AppError({
       statusCode: 503,
       code: ERROR_CODES.CENTRAL_ADMIN_API_ERROR,
-      message:
-        "Central Admin API is not configured. Set CENTRAL_ADMIN_API_URL in environment."
+      message: "Central Admin API URL is empty or missing in business settings"
     });
   }
 
@@ -20,12 +19,11 @@ const normalizeBaseUrl = (baseUrl) => {
 
 export class CentralAdminApiClient {
   constructor(options = {}) {
-    this.baseUrl = normalizeBaseUrl(options.baseUrl || env.centralAdmin.apiUrl);
-    this.timeoutMs = Number(options.timeoutMs || env.centralAdmin.timeoutMs || 15000);
+    this.timeoutMs = Number(options.timeoutMs || centralAdminConfig.timeoutMs || 15000);
   }
 
-  async postSelfServiceTransactions(payload) {
-    const url = this.baseUrl;
+  async postSelfServiceTransactions(payload, apiUrl) {
+    const url = normalizeCentralAdminApiUrl(apiUrl);
 
     try {
       const response = await axios.request({

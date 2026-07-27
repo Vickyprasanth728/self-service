@@ -23,6 +23,8 @@ export const FinePayment = sequelize.define(
     },
     koha_updated: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
     razorpay_payment_id: { type: DataTypes.STRING(64), allowNull: true },
+    institute_id: { type: DataTypes.BIGINT, allowNull: true },
+    terminal_id: { type: DataTypes.BIGINT, allowNull: true },
     ...auditColumns
   },
   {

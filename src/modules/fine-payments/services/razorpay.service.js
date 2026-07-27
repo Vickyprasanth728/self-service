@@ -7,31 +7,36 @@ import { ERROR_CODES } from "../../../common/errors/errorCodes.js";
 
 const RAZORPAY_API_BASE = "https://api.razorpay.com/v1";
 
-const assertRazorpayConfigured = () => {
-  if (!env.razorpay.keyId || !env.razorpay.keySecret) {
+const assertRazorpayConfigured = (credentials = null) => {
+  const keyId = String(credentials?.keyId || env.razorpay.keyId || "").trim();
+  const keySecret = String(credentials?.keySecret || env.razorpay.keySecret || "").trim();
+
+  if (!keyId || !keySecret) {
     throw new AppError({
       statusCode: 503,
       code: ERROR_CODES.INTERNAL_SERVER_ERROR,
       message:
-        "Razorpay is not configured. Set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in environment."
+        "Razorpay is not configured. Set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET for the institute/terminal in businessinstitute."
     });
   }
+
+  return { keyId, keySecret };
 };
 
-const getAuth = () => {
-  assertRazorpayConfigured();
+const getAuth = (credentials = null) => {
+  const { keyId, keySecret } = assertRazorpayConfigured(credentials);
   return {
-    username: env.razorpay.keyId,
-    password: env.razorpay.keySecret
+    username: keyId,
+    password: keySecret
   };
 };
 
-const razorpayRequest = async ({ method, path, data }) => {
+const razorpayRequest = async ({ method, path, data, credentials = null }) => {
   try {
     const response = await axios.request({
       method,
       url: `${RAZORPAY_API_BASE}${path}`,
-      auth: getAuth(),
+      auth: getAuth(credentials),
       data,
       headers: { "Content-Type": "application/json" },
       timeout: 15000,
@@ -73,12 +78,20 @@ const razorpayRequest = async ({ method, path, data }) => {
   }
 };
 
-export const createQrCode = async ({ amountInRupees, patronid, allocatedItems = [] }) => {
+export const createQrCode = async ({
+  amountInRupees,
+  patronid,
+  allocatedItems = [],
+  credentials = null,
+  instituteId = null,
+  terminalId = null
+}) => {
   const paymentAmountPaise = Math.round(Number(amountInRupees) * 100);
 
   return razorpayRequest({
     method: "POST",
     path: "/payments/qr_codes",
+    credentials,
     data: {
       type: "upi_qr",
       usage: "single_use",
@@ -88,23 +101,27 @@ export const createQrCode = async ({ amountInRupees, patronid, allocatedItems = 
       notes: {
         patronid: String(patronid),
         item_count: String(allocatedItems.length),
-        total_amount: String(amountInRupees)
+        total_amount: String(amountInRupees),
+        ...(instituteId != null ? { institute_id: String(instituteId) } : {}),
+        ...(terminalId != null ? { terminal_id: String(terminalId) } : {})
       }
     }
   });
 };
 
-export const fetchQrCode = async (qrCodeId) => {
+export const fetchQrCode = async (qrCodeId, credentials = null) => {
   return razorpayRequest({
     method: "GET",
-    path: `/payments/qr_codes/${encodeURIComponent(qrCodeId)}`
+    path: `/payments/qr_codes/${encodeURIComponent(qrCodeId)}`,
+    credentials
   });
 };
 
-export const fetchQrCodePayments = async (qrCodeId) => {
+export const fetchQrCodePayments = async (qrCodeId, credentials = null) => {
   const response = await razorpayRequest({
     method: "GET",
-    path: `/payments/qr_codes/${encodeURIComponent(qrCodeId)}/payments`
+    path: `/payments/qr_codes/${encodeURIComponent(qrCodeId)}/payments`,
+    credentials
   });
 
   return Array.isArray(response?.items) ? response.items : [];
@@ -140,13 +157,13 @@ export const isQrCodePaid = (qrCode) => {
 export const hasCapturedQrPayment = (payments) =>
   payments.some((payment) => String(payment?.status || "").toLowerCase() === "captured");
 
-export const resolveQrCodePaid = async (qrCodeId, qrCode) => {
+export const resolveQrCodePaid = async (qrCodeId, qrCode, credentials = null) => {
   if (isQrCodePaid(qrCode)) {
     return { paid: true, qrCode, payments: [] };
   }
 
   try {
-    const payments = await fetchQrCodePayments(qrCodeId);
+    const payments = await fetchQrCodePayments(qrCodeId, credentials);
     return {
       paid: hasCapturedQrPayment(payments),
       qrCode,

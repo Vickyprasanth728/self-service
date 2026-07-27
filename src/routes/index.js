@@ -16,7 +16,9 @@ import finePaymentRoutes from "../modules/fine-payments/routes.js";
 import systemRoutes from "../modules/system/routes.js";
 import homeRoutes from "../modules/home/routes.js";
 import settingsRoutes from "../modules/settings/routes.js";
+import { licenseRoutes, activationRoutes } from "../modules/license/routes.js";
 import { reportController } from "../modules/reports/controllers/reportController.js";
+import uidRoutes from "../modules/uid/routes.js";
 
 const router = Router();
 
@@ -33,6 +35,9 @@ router.use("/home", homeRoutes);
 router.use("/settings", settingsRoutes);
 router.use("/dashboard", dashboardRoutes);
 router.use("/reports", reportRoutes);
+router.use("/license", licenseRoutes);
+router.use("/activation", activationRoutes);
+router.use("/uid", uidRoutes);
 router.use("/", finePaymentRoutes);
 
 router.get(

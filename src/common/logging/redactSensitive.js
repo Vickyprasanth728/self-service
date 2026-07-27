@@ -9,6 +9,7 @@ const SENSITIVE_KEYS = [
   "sipPassword",
   "smtp_password",
   "razorpay_key_secret",
+  "RAZORPAY_KEY_SECRET",
   "webhook_secret"
 ];
 
